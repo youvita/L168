@@ -1,0 +1,205 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:l168/data/di/app_module.dart';
+import 'package:l168/data/model/result_res_model.dart';
+import 'package:l168/data/notifiers.dart';
+import 'package:l168/views/widgets/day_widget.dart';
+import 'package:l168/views/widgets/result_normal_widget.dart';
+import '../../data/model/result_model.dart';
+import '../widgets/date_chooser_widget.dart';
+import 'package:intl/intl.dart';
+
+class ResultPage extends StatefulWidget {
+  const ResultPage({super.key});
+
+  @override
+  State<ResultPage> createState() => _ResultPageState();
+}
+
+class _ResultPageState extends State<ResultPage> {
+  late DateTime currentMonth;
+  late List<DateTime> dates;
+  late List<ResultResModel> results;
+
+  @override
+  void initState() {
+    currentMonth = DateTime.now();
+    dates = _generateDates(currentMonth);
+    results = [];
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    print('xxxxxxxxxxxx...........result rebuild ');
+    return Column(
+      mainAxisSize: MainAxisSize.max,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Center(
+                child: DateChooserWidget(pageNotifier: resultPageNotifier),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(
+          height: 70,
+          child: ValueListenableBuilder(
+            valueListenable: resultPageNotifier,
+            builder: (context, value, child) {
+              dates = _generateDates(value);
+              return ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: dates.length,
+                shrinkWrap: true,
+                itemBuilder: (context, index) {
+                  final date = dates[index];
+                  return GestureDetector(
+                    onTap: () {
+                      getResult(DateFormat('yyyy-MM-dd').format(date));
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 2.5, right: 2.5, top: 5, bottom: 5),
+                      child: DayWidget(
+                        dayText: DateFormat('EEE', 'km_KH').format(date),
+                        dayNum: date.day.toString(),
+                        isToday: true,
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            scrollDirection: Axis.vertical,
+            itemCount: results.length,
+            shrinkWrap: true,
+            itemBuilder: (context, index) {
+              final date = results[index];
+              return Column(
+                children: [
+                  Container(
+                    margin: EdgeInsets.only(
+                      left: 0,
+                      top: 5,
+                      right: 0,
+                      bottom: 5,
+                    ),
+                    padding: EdgeInsets.only(
+                      left: 20,
+                      top: 5,
+                      right: 20,
+                      bottom: 5,
+                    ),
+                    width: double.infinity,
+                    child: Text(
+                      date.lnm,
+                      style: TextStyle(
+                        fontSize: 20,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 5, right: 5, top: 0, bottom: 0),
+                    child: getResultWidget(date.result),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget getResultWidget(List<ResultModel> results) {
+    bool isMulti = results.any((element) => element.multi);
+    return StaggeredGrid.count(
+      crossAxisCount: isMulti ? 3 : 4,
+      mainAxisSpacing: 5,
+      crossAxisSpacing: 5,
+      children: getStaggeredGridTile(results, isMulti),
+    );
+  }
+
+  List<Widget> getStaggeredGridTile(List<ResultModel> results, bool isMulti) {
+    List<StaggeredGridTile> tiles = [];
+    if (isMulti) {
+      for (var obj in results) {
+        if (obj.multi) {
+          tiles.add(
+            StaggeredGridTile.count(
+              crossAxisCellCount: 3,
+              mainAxisCellCount: 1,
+              child: ResultNormalWidget(
+                name: obj.cnm,
+                digit2: obj.digit2,
+                digit3: obj.digit3,
+              ),
+            ),
+          );
+        } else {
+          tiles.add(
+            StaggeredGridTile.count(
+              crossAxisCellCount: 1,
+              mainAxisCellCount: 1,
+              child: ResultNormalWidget(
+                name: obj.cnm,
+                digit2: obj.digit2,
+                digit3: obj.digit3,
+              ),
+            ),
+          );
+        }
+      }
+    } else {
+      for (var obj in results) {
+        tiles.add(
+          StaggeredGridTile.count(
+            crossAxisCellCount: 1,
+            mainAxisCellCount: 1,
+            child: ResultNormalWidget(
+              name: obj.cnm,
+              digit2: obj.digit2,
+              digit3: obj.digit3,
+            ),
+          ),
+        );
+      }
+    }
+
+    return tiles;
+  }
+
+  List<DateTime> _generateDates(DateTime month) {
+    int numDays = DateTime(month.year, month.month + 1, 0).day;
+    List<DateTime> dates = [];
+    // Fill current month's dates
+    for (int day = 1; day <= numDays; day++) {
+      dates.add(DateTime(month.year, month.month, day));
+    }
+    return dates;
+  }
+
+  void getResult(String date) {
+    restClient.getResult(date).then((value) {
+      //final data = ResultResModel.fromJson(value.data);
+      //final data = List<ResultResModel>.from(jsonDecode(value.data));
+
+      setState(() {
+        results = value.data ?? [];
+      });
+    });
+  }
+}
