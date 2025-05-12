@@ -1,12 +1,5 @@
-import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:l168/data/di/app_module.dart';
-import 'package:l168/data/notifiers.dart';
-import 'package:l168/views/widgets/day_widget.dart';
-import '../widgets/date_chooser_widget.dart';
-import 'package:intl/intl.dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});
@@ -15,14 +8,11 @@ class SettingPage extends StatefulWidget {
   State<SettingPage> createState() => _SettingPageState();
 }
 
-class _SettingPageState extends State<SettingPage> {
-  @override
-  void initState() {
-    super.initState();
-  }
+class _SettingPageState extends State<SettingPage> with AutomaticKeepAliveClientMixin {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -160,4 +150,8 @@ class _SettingPageState extends State<SettingPage> {
       ],
     );
   }
+
+  @override
+  bool get wantKeepAlive => true;
+
 }

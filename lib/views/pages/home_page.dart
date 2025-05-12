@@ -15,7 +15,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin {
   late DateTime currentMonth;
   late List<DateTime> dates;
 
@@ -38,6 +38,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     print('xxxxxxxxxxxx...........home rebuild ');
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -181,4 +182,8 @@ class _HomePageState extends State<HomePage> {
   void getPlaylist(String date) {
     restClient.getPlaylist(1, 20, date);
   }
+
+  @override
+  bool get wantKeepAlive => true;
+
 }

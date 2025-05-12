@@ -1,40 +1,74 @@
 import 'package:flutter/material.dart';
-import 'package:l168/data/notifiers.dart';
 import 'package:l168/views/pages/home_page.dart';
 import 'package:l168/views/pages/report_page.dart';
 import 'package:l168/views/pages/result_page.dart';
 import 'package:l168/views/pages/setting_page.dart';
-import 'package:l168/views/widgets/my_navbar_widget.dart';
 
+import '../custom_icons_icons.dart';
 
-List<Widget> pages = [const HomePage(), const ResultPage(), const ReportPage(), SettingPage()];
-
-class WidgetTree extends StatelessWidget {
+class WidgetTree extends StatefulWidget {
   const WidgetTree({super.key});
+
+  @override
+  State<WidgetTree> createState() => _WidgetTreeState();
+}
+
+class _WidgetTreeState extends State<WidgetTree> {
+
+  final pages = [const HomePage(), const ResultPage(), const ReportPage(), SettingPage()];
+
+  final PageController _controller = PageController();
+  int _selectedIndex = 0;
+
+  void onTap(int index) {
+    if (_selectedIndex != index) {
+      _controller.jumpToPage(index);
+      setState(() {
+        _selectedIndex = index;
+      });
+    }
+  }
+
+  final bottomNavigationBarItems = const [
+    BottomNavigationBarItem(
+      icon: Icon(CustomIcons.home),
+      label: 'បញ្ជី',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(CustomIcons.result),
+      label: 'លទ្ធផល',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(CustomIcons.report),
+      label: 'របាយការណ៍',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(CustomIcons.setting),
+      label: 'ការកំណត់',
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      /*appBar: PreferredSize(
-        preferredSize: Size.fromHeight(200), // Set this height
-        child: Container(
-          height: 200,
-          color: Colors.teal,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [Icon(CustomIcons.columns_gap), Text('Two'), Text('Three'), Text('Four')],
-          ),
-        ),
-      ),*/
       body: SafeArea(
-        child: ValueListenableBuilder(
-          valueListenable: selectedPageNotifier,
-          builder: (context, value, child) {
-            return pages.elementAt(value);
-          },
-        ),
+        child: PageView(
+            controller: _controller,
+            onPageChanged: onTap,
+            children: pages
+        )
       ),
-      bottomNavigationBar: MyNavbarWidget(),
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.white,
+        selectedItemColor: Color(0xFF3D72B4),
+        unselectedItemColor: Color(0xFFC1BECF),
+        type: BottomNavigationBarType.fixed,
+        selectedLabelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+        currentIndex: _selectedIndex,
+        onTap: onTap,
+        items: bottomNavigationBarItems,
+      ),
     );
   }
+
 }

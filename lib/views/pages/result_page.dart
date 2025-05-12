@@ -1,5 +1,3 @@
-import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -19,7 +17,7 @@ class ResultPage extends StatefulWidget {
   State<ResultPage> createState() => _ResultPageState();
 }
 
-class _ResultPageState extends State<ResultPage> {
+class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMixin {
   late DateTime currentMonth;
   late List<DateTime> dates;
   late List<ResultResModel> results;
@@ -34,7 +32,7 @@ class _ResultPageState extends State<ResultPage> {
 
   @override
   Widget build(BuildContext context) {
-    print('xxxxxxxxxxxx...........result rebuild ');
+    super.build(context);
     return Column(
       mainAxisSize: MainAxisSize.max,
       children: [
@@ -132,6 +130,10 @@ class _ResultPageState extends State<ResultPage> {
       children: getStaggeredGridTile(results, isMulti),
     );
   }
+
+  @override
+  bool get wantKeepAlive => true;
+
 
   List<Widget> getStaggeredGridTile(List<ResultModel> results, bool isMulti) {
     List<StaggeredGridTile> tiles = [];

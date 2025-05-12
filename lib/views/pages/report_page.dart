@@ -15,7 +15,7 @@ class ReportPage extends StatefulWidget {
   State<ReportPage> createState() => _ReportPageState();
 }
 
-class _ReportPageState extends State<ReportPage> {
+class _ReportPageState extends State<ReportPage> with AutomaticKeepAliveClientMixin {
   late DateTime currentMonth;
   late List<DateTime> dates;
 
@@ -38,7 +38,7 @@ class _ReportPageState extends State<ReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    print('xxxxxxxxxxxx...........result rebuild ');
+    super.build(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -120,6 +120,10 @@ class _ReportPageState extends State<ReportPage> {
       ],
     );
   }
+
+  @override
+  bool get wantKeepAlive => true;
+
 
   List<DateTime> _generateDates(DateTime date) {
     List<DateTime> dates = [];
