@@ -2,6 +2,7 @@
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:l168/data/model/refresh_token_req.dart';
 import '../core/logger.dart';
 import '../di/app_module.dart';
 
@@ -26,35 +27,45 @@ class TokenInterceptor extends Interceptor {
     if (err.response?.statusCode == 401) {
       if (!err.requestOptions.extra.containsKey('retry')) {
         err.requestOptions.extra['retry'] = true;
-        /*ApiService().getRefreshToken().then((value) async {
-          Logger.log(msg: "Refresh Token Called");
-          ///replace with your model class
-          dynamic response = value.data;
-          if (response != null) {
-            //initialize the AppStorage and saving the token
-            storage.setAccessToken(response['token']);
-            // adding token into your header
-            dio.options.headers['Authorization'] =
-                storage.getAccessToken.toString();
-            try {
-              // retry the API call
-              final response = await dio.fetch(err.requestOptions);
-              handler.resolve(response);
-            } on DioException catch (e) {
-              Logger.log(msg: "api:: called retry exception $e");
-              // If an error occurs during the api call , reject the handler and sending to error to API Result generic class
-              //errors like any validation issue from API or whatever
-              return handler.reject(e);
-            }
-          } else {
-            // If the refresh token is null, reject the handler with an error and navigate to login screen
-            handler.reject(DioException(
-              requestOptions: err.requestOptions,
-              error: "Refresh token is null",
-            ));
+        storage.getRefreshToken().then((token) {
+          if (token == null) {
             navigateToLogin();
+          } else {
+            publicRestClient.getRefreshToken(RefreshTokenReq(refreshToken: token)).then((value) async {
+              Logger.log(msg: "Refresh Token Called");
+              storage.setAccessToken(value.data!.accessToken);
+              storage.setRefreshToken(value.data!.refreshToken);
+              handler.next(err);
+              ///replace with your model class
+              /*dynamic response = value.data;
+              if (response != null) {
+                //initialize the AppStorage and saving the token
+                storage.setAccessToken(response['token']);
+                // adding token into your header
+                dio.options.headers['Authorization'] =
+                    storage.getAccessToken.toString();
+                try {
+                  // retry the API call
+                  final response = await dio.fetch(err.requestOptions);
+                  handler.resolve(response);
+                } on DioException catch (e) {
+                  Logger.log(msg: "api:: called retry exception $e");
+                  // If an error occurs during the api call , reject the handler and sending to error to API Result generic class
+                  //errors like any validation issue from API or whatever
+                  return handler.reject(e);
+                }
+              } else {
+                // If the refresh token is null, reject the handler with an error and navigate to login screen
+                handler.reject(DioException(
+                  requestOptions: err.requestOptions,
+                  error: "Refresh token is null",
+                ));
+                navigateToLogin();
+              }*/
+            });
           }
-        });*/
+        },);
+
       } else {
         ///again api becomes 401 navigate to login
         if (err.response?.statusCode == 401) {
@@ -72,7 +83,6 @@ class TokenInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     /// Here will add token from the shared preference
     storage.getAccessToken().then((value) {
-      print('xxxxxxxxxx.............: $value');
       options.headers['Authorization'] = 'Bearer $value';
       return handler.next(options);
     },);

@@ -27,6 +27,7 @@ class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMi
     currentMonth = DateTime.now();
     dates = _generateDates(currentMonth);
     results = [];
+    getResult(DateFormat('yyyy-MM-dd').format(DateTime.now()));
     super.initState();
   }
 
