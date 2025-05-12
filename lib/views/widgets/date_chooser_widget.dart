@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class DateChooserWidget extends StatelessWidget {
 
-  final ValueNotifier pageNotifier;
+  final ValueNotifier<DateTime> pageNotifier;
 
   const DateChooserWidget({
     super.key

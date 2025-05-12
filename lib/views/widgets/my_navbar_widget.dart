@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:l168/custom_icons_icons.dart';
 import 'package:l168/data/notifiers.dart';
 
+@Deprecated("No usage")
 class MyNavbarWidget extends StatelessWidget {
   const MyNavbarWidget({super.key});
 

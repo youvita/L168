@@ -2,6 +2,6 @@
 import 'package:flutter/cupertino.dart';
 
 ValueNotifier selectedPageNotifier = ValueNotifier(0);
-ValueNotifier homePageNotifier = ValueNotifier(DateTime.now());
-ValueNotifier resultPageNotifier = ValueNotifier(DateTime.now());
-ValueNotifier reportPageNotifier = ValueNotifier(DateTime.now());
+ValueNotifier<DateTime> homePageNotifier = ValueNotifier(DateTime.now());
+ValueNotifier<DateTime> resultPageNotifier = ValueNotifier(DateTime.now());
+ValueNotifier<DateTime> reportPageNotifier = ValueNotifier(DateTime.now());

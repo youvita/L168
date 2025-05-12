@@ -6,6 +6,7 @@ import 'package:l168/data/model/result_res_model.dart';
 import 'package:l168/data/notifiers.dart';
 import 'package:l168/views/widgets/day_widget.dart';
 import 'package:l168/views/widgets/result_normal_widget.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import '../../data/model/result_model.dart';
 import '../widgets/date_chooser_widget.dart';
 import 'package:intl/intl.dart';
@@ -18,15 +19,22 @@ class ResultPage extends StatefulWidget {
 }
 
 class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMixin {
-  late DateTime currentMonth;
+  late DateTime today;
   late List<DateTime> dates;
   late List<ResultResModel> results;
+  late DateTime selectedDate;
+  final _scrollController = ItemScrollController();
 
   @override
   void initState() {
-    currentMonth = DateTime.now();
-    dates = _generateDates(currentMonth);
+    today = DateTime.now();
+    dates = _generateDates(today);
     results = [];
+    selectedDate = DateUtils.dateOnly(today);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollController.jumpTo(
+          index: selectedDate.day - 1);
+    });
     getResult(DateFormat('yyyy-MM-dd').format(DateTime.now()));
     super.initState();
   }
@@ -53,7 +61,8 @@ class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMi
             valueListenable: resultPageNotifier,
             builder: (context, value, child) {
               dates = _generateDates(value);
-              return ListView.builder(
+              return ScrollablePositionedList.builder(
+                itemScrollController: _scrollController,
                 scrollDirection: Axis.horizontal,
                 itemCount: dates.length,
                 shrinkWrap: true,
@@ -61,6 +70,9 @@ class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMi
                   final date = dates[index];
                   return GestureDetector(
                     onTap: () {
+                      setState(() {
+                        selectedDate = date;
+                      });
                       getResult(DateFormat('yyyy-MM-dd').format(date));
                     },
                     child: Padding(
@@ -68,7 +80,7 @@ class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMi
                       child: DayWidget(
                         dayText: DateFormat('EEE', 'km_KH').format(date),
                         dayNum: date.day.toString(),
-                        isToday: true,
+                        isToday: selectedDate == date,
                       ),
                     ),
                   );

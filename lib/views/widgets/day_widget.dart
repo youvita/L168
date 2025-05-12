@@ -19,7 +19,7 @@ class DayWidget extends StatelessWidget {
       child: Container(
         height: 70,
         width: 55,
-        color: Color(0x1A3BC3F2),
+        color: isToday? Color(0x983BC3F2) : Color(0x1A3BC3F2),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
