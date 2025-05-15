@@ -13,7 +13,8 @@ import '../widgets/text_field_widget.dart';
 
 class PlayPage extends StatefulWidget {
 
-  const PlayPage({super.key});
+  final void Function(int) onDataChanged;
+  const PlayPage({super.key, required this.onDataChanged});
 
   @override
   State<PlayPage> createState() => _PlayPageState();
@@ -55,7 +56,7 @@ class _PlayPageState extends State<PlayPage>
             children: [
               IconButton(
                 onPressed: () {
-
+                  widget.onDataChanged(0);
                 },
                 style: FilledButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,

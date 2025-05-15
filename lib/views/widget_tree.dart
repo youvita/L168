@@ -24,8 +24,13 @@ class _WidgetTreeState extends State<WidgetTree> {
     const ResultPage(),
     const ReportPage(),
     const SettingPage(),
-    const PlayPage(),
   ];
+
+  @override
+  void initState() {
+    pages.add(PlayPage(onDataChanged: onTab,));
+    super.initState();
+  }
 
   final PageController _controller = PageController();
   int _selectedIndex = 0;
@@ -63,6 +68,7 @@ class _WidgetTreeState extends State<WidgetTree> {
           child: Stack(
             children: [
               PageView(
+                physics: const NeverScrollableScrollPhysics(),
                 controller: _controller,
                 /*onPageChanged: onTab,*/
                 children: pages,
