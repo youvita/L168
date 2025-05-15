@@ -16,7 +16,8 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin {
+class _HomePageState extends State<HomePage>
+    with AutomaticKeepAliveClientMixin {
   late DateTime today;
   late List<DateTime> dates;
   late DateTime selectedDate;
@@ -38,8 +39,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin 
     dates = _generateDates(today);
     selectedDate = DateUtils.dateOnly(today);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _scrollController.jumpTo(
-          index: selectedDate.day - 1);
+      _scrollController.jumpTo(index: selectedDate.day - 1);
     });
     super.initState();
   }
@@ -123,58 +123,40 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin 
           ),
         ),
         Expanded(
-          child: Stack(
-            children: [
-              MasonryGridView.count(
-                itemCount: _items.length,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 10,
-                  horizontal: 5,
+          child: MasonryGridView.count(
+            itemCount: _items.length,
+            padding: const EdgeInsets.symmetric(
+              vertical: 10,
+              horizontal: 5,
+            ),
+            // the number of columns
+            crossAxisCount: 3,
+            // vertical gap between two items
+            mainAxisSpacing: 4,
+            // horizontal gap between two items
+            crossAxisSpacing: 4,
+            itemBuilder: (context, index) {
+              // display each item with a card
+              return Card(
+                // Give each item a random background color
+                color: Color.fromARGB(
+                  Random().nextInt(256),
+                  Random().nextInt(256),
+                  Random().nextInt(256),
+                  Random().nextInt(256),
                 ),
-                // the number of columns
-                crossAxisCount: 3,
-                // vertical gap between two items
-                mainAxisSpacing: 4,
-                // horizontal gap between two items
-                crossAxisSpacing: 4,
-                itemBuilder: (context, index) {
-                  // display each item with a card
-                  return Card(
-                    // Give each item a random background color
-                    color: Color.fromARGB(
-                      Random().nextInt(256),
-                      Random().nextInt(256),
-                      Random().nextInt(256),
-                      Random().nextInt(256),
+                key: ValueKey(_items[index]['id']),
+                child: SizedBox(
+                  height: _items[index]['height'],
+                  child: Center(
+                    child: Text(
+                      _items[index]['title'],
+                      style: TextStyle(color: Colors.white),
                     ),
-                    key: ValueKey(_items[index]['id']),
-                    child: SizedBox(
-                      height: _items[index]['height'],
-                      child: Center(
-                        child: Text(
-                          _items[index]['title'],
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-              Align(
-                alignment: Alignment.bottomRight,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    SizedBox(
-                      height: 70,
-                      width: 70,
-                      child: Image.asset('assets/images/button_normal.png'),
-                    ),
-                    Icon(Icons.add, color: Colors.white, size: 30),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ],
@@ -197,5 +179,4 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin 
 
   @override
   bool get wantKeepAlive => true;
-
 }
