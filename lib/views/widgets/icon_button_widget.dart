@@ -4,12 +4,13 @@ import '../../data/core/colors_util.dart';
 
 class IconButtonWidget extends StatelessWidget {
   final IconData icon;
-  const IconButtonWidget({super.key, required this.icon});
+  final Function()? onPressed;
+  const IconButtonWidget({super.key, required this.icon, this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
-      onPressed: () {},
+      onPressed: onPressed,
       style: ElevatedButton.styleFrom(
         elevation: 0,
         padding: EdgeInsets.zero,

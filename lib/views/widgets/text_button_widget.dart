@@ -4,12 +4,14 @@ import '../../data/core/colors_util.dart';
 
 class TextButtonWidget extends StatelessWidget {
   final String text;
-  const TextButtonWidget({super.key, required this.text});
+  final Function()? onPressed;
+
+  const TextButtonWidget({super.key, required this.text, this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     return TextButton(
-      onPressed: () {},
+      onPressed: onPressed,
       style: TextButton.styleFrom(
         padding: EdgeInsets.zero,
         tapTargetSize:
