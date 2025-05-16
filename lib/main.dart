@@ -25,6 +25,7 @@ void main() {
       statusBarColor: Colors.transparent, // Color for Android
       statusBarBrightness: Brightness.dark // Dark == white status bar -- for IOS.
   ));*/
+
   initializeDateFormatting('km_KH', null).then((_) => runApp(const MyApp()));
   //runApp(const MyApp());
 }
