@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:l168/data/di/app_module.dart';
 import 'package:l168/data/model/sign_in_req.dart';
@@ -82,13 +81,13 @@ class _LoginPageState extends State<LoginPage> {
                           readOnly: true,
                           controller: controllerPhone,
                           focusNode: _focusPhone,
-                          style: TextStyle(fontSize: 15, color: Colors.black),
+                          style: TextStyle(fontSize: 20, color: Colors.black),
                           keyboardType: TextInputType.number,
                           textAlignVertical: TextAlignVertical.center,
                           decoration: InputDecoration(
                             hintText: 'បញ្ចូលលេខទូរស័ព្ទ',
                             hintStyle: TextStyle(fontSize: 15, color: Colors.grey),
-                            contentPadding: EdgeInsets.all(10),
+                            contentPadding: EdgeInsets.only(left: 10, right: 10),
                             constraints: BoxConstraints(maxHeight: 40),
                             counterText: '',
                             filled: true,
@@ -125,13 +124,16 @@ class _LoginPageState extends State<LoginPage> {
                           readOnly: true,
                           controller: controllerPwd,
                           focusNode: _focusPwd,
-                          style: TextStyle(fontSize: 15, color: Colors.black),
+                          obscureText: true,
+                          enableSuggestions: false,
+                          autocorrect: false,
+                          style: TextStyle(fontSize: 20, color: Colors.black),
                           keyboardType: TextInputType.number,
                           textAlignVertical: TextAlignVertical.center,
                           decoration: InputDecoration(
                             hintText: 'បញ្ចូលលេខសំងាត់',
                             hintStyle: TextStyle(fontSize: 15, color: Colors.grey),
-                            contentPadding: EdgeInsets.all(10),
+                            contentPadding: EdgeInsets.only(left: 10, right: 10),
                             constraints: BoxConstraints(maxHeight: 40),
                             counterText: '',
                             filled: true,
