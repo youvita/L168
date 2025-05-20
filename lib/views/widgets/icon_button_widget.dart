@@ -12,16 +12,13 @@ class IconButtonWidget extends StatelessWidget {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
+        backgroundColor: buttonColor, // set the background color
         elevation: 0,
         padding: EdgeInsets.zero,
-        tapTargetSize:
-        MaterialTapTargetSize.shrinkWrap,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(
-            5,
-          ), // <-- Radius
+          borderRadius: BorderRadius.circular(5), // <-- Radius
         ),
-        backgroundColor: buttonColor,
       ),
       child: Icon(size: 25, icon, color: Colors.white),
     );

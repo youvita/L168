@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 
 class TextFieldWidget extends StatelessWidget {
-  const TextFieldWidget({super.key});
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+
+  const TextFieldWidget({super.key, required this.controller, required this.focusNode});
 
   @override
   Widget build(BuildContext context) {
-    final controllerPhone = TextEditingController();
+
     return Expanded(
       child: TextField(
         showCursor: false,
         readOnly: true,
-        controller: controllerPhone,
+        controller: controller,
+        focusNode: focusNode,
         style: TextStyle(fontSize: 20, color: Colors.black),
         keyboardType: TextInputType.number,
         textAlignVertical: TextAlignVertical.center,

@@ -12,7 +12,6 @@ import '../../custom_icons_icons.dart';
 import '../widgets/text_field_widget.dart';
 
 class PlayPage extends StatefulWidget {
-
   final void Function(int) onDataChanged;
   const PlayPage({super.key, required this.onDataChanged});
 
@@ -20,13 +19,20 @@ class PlayPage extends StatefulWidget {
   State<PlayPage> createState() => _PlayPageState();
 }
 
-class _PlayPageState extends State<PlayPage>
-    with AutomaticKeepAliveClientMixin {
-
+class _PlayPageState extends State<PlayPage> {
   final widgetTree = WidgetTree();
-  final _scrollController = ItemScrollController();
-  final controllerPhone = TextEditingController();
-  final controllerPwd = TextEditingController();
+
+  final controllerNum1 = TextEditingController();
+
+  final controllerNum2 = TextEditingController();
+
+  final controllerAmt = TextEditingController();
+  final _focusNum1 = FocusNode();
+  final _focusNum2 = FocusNode();
+  final _focusAmt1 = FocusNode();
+  final _focusAmt2 = FocusNode();
+
+  late var isIterate = false;
 
   // Generate a list of dummy items
   final List<Map<String, dynamic>> _items = List.generate(
@@ -40,12 +46,12 @@ class _PlayPageState extends State<PlayPage>
 
   @override
   void initState() {
+    _focusNum1.requestFocus();
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
     return Column(
       mainAxisSize: MainAxisSize.max,
       children: [
@@ -184,31 +190,49 @@ class _PlayPageState extends State<PlayPage>
                             SizedBox(height: 5),
                             Row(
                               children: [
-                                TextFieldWidget(),
+                                TextFieldWidget(
+                                  controller: controllerNum1,
+                                  focusNode: _focusNum1,
+                                ),
                                 SizedBox(width: 2),
-                                TextFieldWidget(),
+                                TextFieldWidget(
+                                  controller: controllerAmt,
+                                  focusNode: _focusAmt1,
+                                ),
                               ],
                             ),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(5),
-                                    child: Icon(
-                                      color: Colors.black,
-                                      CustomIcons.fa_long_arrow_down_thin,
+                            Visibility(
+                              visible: isIterate,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(5),
+                                      child: Icon(
+                                        color: Colors.black,
+                                        CustomIcons.fa_long_arrow_down_thin,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                Expanded(child: Text('')),
-                              ],
+                                  Expanded(child: Text('')),
+                                ],
+                              ),
                             ),
-                            Row(
-                              children: [
-                                TextFieldWidget(),
-                                SizedBox(width: 2),
-                                TextFieldWidget(),
-                              ],
+                            Visibility(
+                              visible: isIterate,
+                              child: Row(
+                                children: [
+                                  TextFieldWidget(
+                                    controller: controllerNum2,
+                                    focusNode: _focusNum2,
+                                  ),
+                                  SizedBox(width: 2),
+                                  TextFieldWidget(
+                                    controller: controllerAmt,
+                                    focusNode: _focusAmt2,
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -218,27 +242,27 @@ class _PlayPageState extends State<PlayPage>
                         crossAxisCount: 3,
                         mainAxisSpacing: 2,
                         crossAxisSpacing: 2,
-                        children: const [
-                          StaggeredGridTile.count(
+                        children: [
+                          const StaggeredGridTile.count(
                             crossAxisCellCount: 1,
                             mainAxisCellCount: 1,
                             child: TextButtonWidget(text: '<<<'),
                           ),
-                          StaggeredGridTile.count(
+                          const StaggeredGridTile.count(
                             crossAxisCellCount: 1,
                             mainAxisCellCount: 1,
                             child: IconButtonWidget(
                               icon: CustomIcons.fa_long_arrow_left,
                             ),
                           ),
-                          StaggeredGridTile.count(
+                          const StaggeredGridTile.count(
                             crossAxisCellCount: 1,
                             mainAxisCellCount: 1,
                             child: IconButtonWidget(
                               icon: CustomIcons.fa_long_arrow_right,
                             ),
                           ),
-                          StaggeredGridTile.count(
+                          const StaggeredGridTile.count(
                             crossAxisCellCount: 1,
                             mainAxisCellCount: 1,
                             child: IconButtonWidget(
@@ -250,9 +274,12 @@ class _PlayPageState extends State<PlayPage>
                             mainAxisCellCount: 1,
                             child: IconButtonWidget(
                               icon: CustomIcons.fa_long_arrow_down,
+                              onPressed: () {
+                                iterate();
+                              },
                             ),
                           ),
-                          StaggeredGridTile.count(
+                          const StaggeredGridTile.count(
                             crossAxisCellCount: 1,
                             mainAxisCellCount: 1,
                             child: TextButtonWidget(text: '>'),
@@ -273,8 +300,8 @@ class _PlayPageState extends State<PlayPage>
             crossAxisCount: 5,
             mainAxisSpacing: 2,
             crossAxisSpacing: 2,
-            children: const [
-              StaggeredGridTile.count(
+            children: [
+              const StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
                 child: IconButtonWidget(icon: CustomIcons.backspace_fill_up),
@@ -282,24 +309,44 @@ class _PlayPageState extends State<PlayPage>
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: TextButtonWidget(text: '7'),
+                child: TextButtonWidget(
+                  text: '7',
+                  onPressed: () {
+                    insertNum('7');
+                  },
+                ),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: TextButtonWidget(text: '8'),
+                child: TextButtonWidget(
+                  text: '8',
+                  onPressed: () {
+                    insertNum('8');
+                  },
+                ),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: TextButtonWidget(text: '9'),
+                child: TextButtonWidget(
+                  text: '9',
+                  onPressed: () {
+                    insertNum('9');
+                  },
+                ),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: IconButtonWidget(icon: CustomIcons.x_lg),
+                child: IconButtonWidget(
+                  icon: CustomIcons.x_lg,
+                  onPressed: () {
+                    permutations();
+                  },
+                ),
               ),
-              StaggeredGridTile.count(
+              const StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
                 child: IconButtonWidget(icon: CustomIcons.backspace_fill),
@@ -307,19 +354,34 @@ class _PlayPageState extends State<PlayPage>
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: TextButtonWidget(text: '4'),
+                child: TextButtonWidget(
+                  text: '4',
+                  onPressed: () {
+                    insertNum('4');
+                  },
+                ),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: TextButtonWidget(text: '5'),
+                child: TextButtonWidget(
+                  text: '5',
+                  onPressed: () {
+                    insertNum('5');
+                  },
+                ),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: TextButtonWidget(text: '6'),
+                child: TextButtonWidget(
+                  text: '6',
+                  onPressed: () {
+                    insertNum('6');
+                  },
+                ),
               ),
-              StaggeredGridTile.count(
+              const StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1.5,
                 child: TextButtonWidget(text: '+'),
@@ -327,29 +389,54 @@ class _PlayPageState extends State<PlayPage>
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: IconButtonWidget(icon: CustomIcons.backspace),
+                child: IconButtonWidget(
+                  icon: CustomIcons.backspace,
+                  onPressed: () {
+                    deleteText();
+                  },
+                ),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: TextButtonWidget(text: '1'),
+                child: TextButtonWidget(
+                  text: '1',
+                  onPressed: () {
+                    insertNum('1');
+                  },
+                ),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: TextButtonWidget(text: '2'),
+                child: TextButtonWidget(
+                  text: '2',
+                  onPressed: () {
+                    insertNum('2');
+                  },
+                ),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: TextButtonWidget(text: '3'),
+                child: TextButtonWidget(
+                  text: '3',
+                  onPressed: () {
+                    insertNum('3');
+                  },
+                ),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1.5,
-                child: IconButtonWidget(icon: CustomIcons.ic_return),
+                child: IconButtonWidget(
+                  icon: CustomIcons.ic_return,
+                  onPressed: () {
+                    enterPressed();
+                  },
+                ),
               ),
-              StaggeredGridTile.count(
+              const StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
                 child: TextButtonWidget(text: 'វគ្គថ្មី'),
@@ -357,9 +444,14 @@ class _PlayPageState extends State<PlayPage>
               StaggeredGridTile.count(
                 crossAxisCellCount: 2,
                 mainAxisCellCount: 1,
-                child: TextButtonWidget(text: '0'),
+                child: TextButtonWidget(
+                  text: '0',
+                  onPressed: () {
+                    insertNum('0');
+                  },
+                ),
               ),
-              StaggeredGridTile.count(
+              const StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
                 child: TextButtonWidget(text: '.'),
@@ -377,4 +469,186 @@ class _PlayPageState extends State<PlayPage>
 
   @override
   bool get wantKeepAlive => true;
+
+  void insertNum(String number) {
+    setState(() {
+      if (_focusNum1.hasFocus) {
+        if (controllerNum1.text.contains('x')) {
+          return;
+        }
+        final updatedText = controllerNum1.text + number;
+        if (updatedText.length - 1 == 4) {
+          return;
+        }
+        controllerNum1.value = TextEditingValue(
+          text: updatedText,
+          selection: TextSelection.fromPosition(
+            TextPosition(offset: updatedText.length),
+          ),
+        );
+      } else if (_focusAmt1.hasFocus || _focusAmt2.hasFocus) {
+        if (controllerAmt.text.isEmpty && number == "0") {
+          return;
+        }
+        final updatedText = controllerAmt.text + number;
+        if (updatedText.length - 1 == 5) {
+          return;
+        }
+        controllerAmt.value = TextEditingValue(
+          text: updatedText,
+          selection: TextSelection.fromPosition(
+            TextPosition(offset: updatedText.length),
+          ),
+        );
+      } else if (_focusNum2.hasFocus) {
+        final updatedText = controllerNum2.text + number;
+        if (updatedText.length - 1 == 4) {
+          return;
+        }
+        controllerNum2.value = TextEditingValue(
+          text: updatedText,
+          selection: TextSelection.fromPosition(
+            TextPosition(offset: updatedText.length),
+          ),
+        );
+      }
+    });
+  }
+
+  void _removeText(TextEditingController controller) {
+    final text = controller.text;
+    if (text.isEmpty) {
+      return;
+    }
+    final updatedText = text.substring(0, text.length - 1);
+    controller.value = TextEditingValue(
+      text: updatedText,
+      selection: TextSelection.collapsed(offset: updatedText.length),
+    );
+  }
+
+  void deleteText() {
+    if (_focusAmt1.hasFocus && controllerAmt.text.isEmpty) {
+      _focusNum1.requestFocus();
+    } else if (_focusAmt2.hasFocus && controllerAmt.text.isEmpty) {
+      _focusNum2.requestFocus();
+    } else if (_focusNum2.hasFocus && controllerNum2.text.isEmpty) {
+      _focusAmt1.requestFocus();
+    } else if (_focusNum1.hasFocus) {
+      _removeText(controllerNum1);
+    } else if (_focusAmt1.hasFocus || _focusAmt2.hasFocus) {
+      _removeText(controllerAmt);
+    } else if (_focusNum2.hasFocus) {
+      _removeText(controllerNum2);
+    }
+  }
+
+  void enterPressed() {
+    if (_focusNum1.hasFocus) {
+      _focusAmt1.requestFocus();
+      return;
+    } else {
+      if (isIterate) {
+        if (_focusAmt1.hasFocus) {
+          _focusNum2.requestFocus();
+        } else if (_focusNum2.hasFocus) {
+          _focusAmt2.requestFocus();
+        }
+      }
+    }
+
+    final num1 = controllerNum1.text;
+    final num2 = controllerNum2.text;
+    final amount = controllerAmt.text;
+    if (!isIterate) {
+      if (num1.length >= 2 && amount.isNotEmpty) {
+        insertToBoard();
+      }
+    } else {
+      if (_focusNum2.hasFocus && num2.length == num1.length){
+        if (!compareNum()) print('មិនត្រឹមត្រូវ');
+      }
+      else if (num2.length == num1.length && amount.isNotEmpty){
+        insertToBoard();
+      }else{
+        print('មិនត្រឹមត្រូវ');
+      }
+    }
+  }
+
+  void insertToBoard() {}
+
+  bool compareNum() {
+    final num1 = controllerNum1.text;
+    final num2 = controllerNum2.text;
+    if (num1 == num2 || int.parse(num1) > int.parse(num2)) {
+      return false;
+    }
+
+    if (int.parse(num2) - int.parse(num1) <= 10) {
+      return true;
+    }
+    if (num1.length == 2) {
+      if (num1[0] != num2[0]) {
+        if (num1[1] != num2[1]) {
+          return false;
+        }
+      } else {
+        return true;
+      }
+    } else {
+      //num1.length == 3
+      int totalDiff = 0;
+      for (int i = 0; i < num1.length; i++) {
+        if (num2[i] != num1[i]) {
+          totalDiff++;
+        }
+      }
+
+      return totalDiff == 1;
+    }
+    return false;
+  }
+
+  void iterate() {
+    final text = controllerNum1.text;
+    if (text.contains('x') || text.length < 2) {
+      return;
+    }
+    setState(() {
+      isIterate = !isIterate;
+    });
+    if (isIterate) {
+      _focusNum2.requestFocus();
+    } else {
+      _focusNum1.requestFocus();
+    }
+  }
+
+  void permutations() {
+    if (isIterate) {
+      return;
+    }
+    final text = controllerNum1.text;
+    if (_focusNum1.hasFocus &&
+        text.length >= 2 &&
+        text.length <= 3 &&
+        !text.contains("x") // If not contain x
+        &&
+        isNotEntirelyRepeatedCharacter(text)) {
+      // If not the same number
+      insertNum("x");
+      _focusAmt1.requestFocus();
+    }
+  }
+
+  bool isNotEntirelyRepeatedCharacter(String text) {
+    if (text.isEmpty) {
+      return true;
+    }
+    // ^ asserts position at start of the string
+    // $ asserts position at the end of the string
+    final regex = RegExp(r'^(.)\1*$');
+    return !regex.hasMatch(text);
+  }
 }
