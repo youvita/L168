@@ -26,20 +26,6 @@ class _LoginPageState extends State<LoginPage> {
   final _focusPwd = FocusNode();
 
   @override
-  void initState() {
-    storage.getAccessToken().then((value) {
-      if (value?.isNotEmpty == true && mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => WidgetTree()),
-        );
-      }
-    });
-
-    super.initState();
-  }
-
-  @override
   void dispose() {
     controllerPhone.dispose();
     controllerPwd.dispose();

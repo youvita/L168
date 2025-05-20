@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:l168/views/pages/user/login_page.dart';
+import 'package:l168/views/widget_tree.dart';
 
 import 'data/di/app_module.dart';
 
@@ -16,7 +17,7 @@ void main() {
     SystemUiOverlayStyle(
       statusBarColor: Colors.transparent, // transparent status bar
       statusBarBrightness: Brightness.light,
-        statusBarIconBrightness: Brightness.dark,
+      statusBarIconBrightness: Brightness.dark,
       systemNavigationBarColor: Colors.white,
       systemNavigationBarDividerColor: Colors.transparent,
     ),
@@ -26,18 +27,21 @@ void main() {
       statusBarBrightness: Brightness.dark // Dark == white status bar -- for IOS.
   ));*/
 
-  initializeDateFormatting('km_KH', null).then((_) => runApp(const MyApp()));
+  initializeDateFormatting('km_KH', null).then((_) => {
+    storage.getAccessToken().then((value) {
+      final isAuthenticated = value != null;
+      runApp(MyApp(initialRoute: isAuthenticated? '/home':'/login'));
+    },)
+  });
   //runApp(const MyApp());
 }
 
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+class MyApp extends StatelessWidget {
 
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
+  final String initialRoute;
 
-class _MyAppState extends State<MyApp> {
+  const MyApp({super.key, required this.initialRoute});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -45,7 +49,11 @@ class _MyAppState extends State<MyApp> {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
       ),
-      home: LoginPage(),
+      initialRoute: initialRoute,
+      routes: {
+        '/login': (context) => LoginPage(),
+        '/home': (context) => WidgetTree(),
+      },
       //home: WidgetTree(),
     );
   }

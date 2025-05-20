@@ -29,6 +29,7 @@ class _WidgetTreeState extends State<WidgetTree> {
   @override
   void initState() {
     pages.add(PlayPage(onDataChanged: onTab,));
+    print("xxxxxxxxxxx........widget tree........xxxxxxxxxx");
     super.initState();
   }
 
@@ -36,8 +37,6 @@ class _WidgetTreeState extends State<WidgetTree> {
   int _selectedIndex = 0;
 
   void onTab(int index) {
-    print('index: $index');
-    print('_selectedIndex: $_selectedIndex');
     if (_selectedIndex != index) {
       _controller.jumpToPage(index);
       setState(() {
@@ -79,7 +78,6 @@ class _WidgetTreeState extends State<WidgetTree> {
                   visible: _selectedIndex == 0,
                   child: GestureDetector(
                     onTap: () {
-                      print('xxxxxxxxxx...........tab');
                       onTab(4);
                     },
                     child: Align(
