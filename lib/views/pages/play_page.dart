@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:l168/data/core/colors_util.dart';
+import 'package:l168/data/core/string_util.dart';
+import 'package:l168/data/core/toast_util.dart';
 import 'package:l168/data/di/app_module.dart';
 import 'package:l168/views/widget_tree.dart';
 import 'package:l168/views/widgets/icon_button_widget.dart';
@@ -248,25 +250,28 @@ class _PlayPageState extends State<PlayPage> {
                             mainAxisCellCount: 1,
                             child: TextButtonWidget(text: '<<<'),
                           ),
-                          const StaggeredGridTile.count(
+                          StaggeredGridTile.count(
                             crossAxisCellCount: 1,
                             mainAxisCellCount: 1,
                             child: IconButtonWidget(
                               icon: CustomIcons.fa_long_arrow_left,
+                              onPressed: () {},
                             ),
                           ),
-                          const StaggeredGridTile.count(
+                          StaggeredGridTile.count(
                             crossAxisCellCount: 1,
                             mainAxisCellCount: 1,
                             child: IconButtonWidget(
                               icon: CustomIcons.fa_long_arrow_right,
+                              onPressed: () {},
                             ),
                           ),
-                          const StaggeredGridTile.count(
+                          StaggeredGridTile.count(
                             crossAxisCellCount: 1,
                             mainAxisCellCount: 1,
                             child: IconButtonWidget(
                               icon: CustomIcons.fa_long_arrow_up,
+                              onPressed: () {},
                             ),
                           ),
                           StaggeredGridTile.count(
@@ -301,10 +306,13 @@ class _PlayPageState extends State<PlayPage> {
             mainAxisSpacing: 2,
             crossAxisSpacing: 2,
             children: [
-              const StaggeredGridTile.count(
+              StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: IconButtonWidget(icon: CustomIcons.backspace_fill_up),
+                child: IconButtonWidget(
+                  icon: CustomIcons.backspace_fill_up,
+                  onPressed: () {},
+                ),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
@@ -342,14 +350,17 @@ class _PlayPageState extends State<PlayPage> {
                 child: IconButtonWidget(
                   icon: CustomIcons.x_lg,
                   onPressed: () {
-                    permutations();
+                    permutations1();
                   },
                 ),
               ),
-              const StaggeredGridTile.count(
+              StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: IconButtonWidget(icon: CustomIcons.backspace_fill),
+                child: IconButtonWidget(
+                  icon: CustomIcons.backspace_fill,
+                  onPressed: () {},
+                ),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
@@ -565,18 +576,74 @@ class _PlayPageState extends State<PlayPage> {
         insertToBoard();
       }
     } else {
-      if (_focusNum2.hasFocus && num2.length == num1.length){
-        if (!compareNum()) print('មិនត្រឹមត្រូវ');
-      }
-      else if (num2.length == num1.length && amount.isNotEmpty){
-        insertToBoard();
-      }else{
-        print('មិនត្រឹមត្រូវ');
+      if (num2.length == num1.length) {
+        if (!compareNum()) {
+          toast('មិនត្រឹមត្រូវ');
+        } else if (_focusAmt2.hasFocus && amount.isNotEmpty) {
+          insertToBoard();
+        }
+        ;
+      } else {
+        toast('មិនត្រឹមត្រូវ');
       }
     }
   }
 
-  void insertToBoard() {}
+  void insertToBoard() {
+    final num1 = controllerNum1.text;
+    final num2 = controllerNum2.text;
+    final price = controllerAmt.text;
+    int quantity = 1;
+    String detail = num1;
+    if (num1.containsIgnoreCase('x')) {
+      final listNumber = replaceDuplicate(
+        permutations(num1.replaceAll('x', '').split('')),
+      );
+      detail = listNumber.join(',');
+      quantity = listNumber.length;
+    } else if (num2.isNotEmpty) {
+      final n1 = int.parse(num1);
+      final n2 = int.parse(num2);
+      if (num1.length == 2) {
+        int stepNo = (n2 - n1 <= 10) ? 1 : 10;
+        List<int> range = [];
+        for (int i = n1; i <= n2; i += stepNo) {
+          range.add(i);
+        }
+        quantity = range.length;
+        detail = range.first.toString().padLeft(2, '0');
+        // Format subsequent numbers with a preceding comma
+        for (int i = 1; i < range.length; i++) {
+          detail += ",${range[i].toString().padLeft(2, '0')}";
+        }
+      } else{
+        int stepNo = (n2 - n1 <= 10) ? 1 : (num2[1] != num1[1]) ? 10 : 100;
+
+        List<int> range = [];
+        for (int i = n1; i <= n2; i += stepNo) {
+          range.add(i);
+        }
+
+        quantity = range.length;
+        for (int i = 1; i < range.length; i++) {
+          detail += (i == 0)? range[i].toString().padLeft(3, '0') : ",${range[i].toString().padLeft(3, '0')}";
+        }
+      }
+
+      /*vm.selectedChannel?.run {
+    val playModel = PlayModel(
+    cpid, num1, num2, price.toDouble(), quantity, detail, 1, cnm
+    )
+    preparePlaylistNum(playModel)
+    total(playModel)
+    }
+
+    newNumber();*/
+    }
+
+    print('Quantity: $quantity');
+    print('Detail: $detail');
+  }
 
   bool compareNum() {
     final num1 = controllerNum1.text;
@@ -625,7 +692,7 @@ class _PlayPageState extends State<PlayPage> {
     }
   }
 
-  void permutations() {
+  void permutations1() {
     if (isIterate) {
       return;
     }
