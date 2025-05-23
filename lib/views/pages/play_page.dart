@@ -1,3 +1,5 @@
+import 'dart:collection';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -6,10 +8,12 @@ import 'package:l168/data/core/colors_util.dart';
 import 'package:l168/data/core/string_util.dart';
 import 'package:l168/data/core/toast_util.dart';
 import 'package:l168/data/di/app_module.dart';
+import 'package:l168/data/model/channel_model.dart';
+import 'package:l168/data/model/lottery_model.dart';
 import 'package:l168/views/widget_tree.dart';
+import 'package:l168/views/widgets/channel_widget.dart';
 import 'package:l168/views/widgets/icon_button_widget.dart';
 import 'package:l168/views/widgets/text_button_widget.dart';
-import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import '../../custom_icons_icons.dart';
 import '../widgets/text_field_widget.dart';
 
@@ -24,10 +28,13 @@ class PlayPage extends StatefulWidget {
 class _PlayPageState extends State<PlayPage> {
   final widgetTree = WidgetTree();
 
+  final lotteryItems = List<PopupMenuItem<int>>.empty(growable: true);
+  final channelsInfo = HashMap<int, List<ChannelModel>?>();
+  LotteryModel? selectedLottery;
+  ChannelModel? selectedChannel;
+
   final controllerNum1 = TextEditingController();
-
   final controllerNum2 = TextEditingController();
-
   final controllerAmt = TextEditingController();
   final _focusNum1 = FocusNode();
   final _focusNum2 = FocusNode();
@@ -49,7 +56,65 @@ class _PlayPageState extends State<PlayPage> {
   @override
   void initState() {
     _focusNum1.requestFocus();
+    _getLotteries();
     super.initState();
+  }
+
+  late List<LotteryModel> lotteries;
+
+  void _getLotteries() {
+    restClient.getLotteries().then((res) {
+      //final data = ResultResModel.fromJson(value.data);
+      //final data = List<ResultResModel>.from(jsonDecode(value.data));
+      lotteries = res.data!;
+      for (var lottery in lotteries) {
+        if (selectedLottery == null && _checkLotteryTime(lottery)) {
+          setState(() {
+            selectedLottery = lottery;
+          });
+        }
+
+        _getChannels(lottery.lid);
+        final item = PopupMenuItem(
+          value: lottery.lid,
+          child: Center(
+            child: Text(
+              lottery.lnm,
+              style: TextStyle(
+                color: _checkLotteryTime(lottery) ? appColor : Colors.grey,
+              ),
+            ),
+          ),
+        );
+        lotteryItems.add(item);
+      }
+    });
+  }
+
+  void _getChannels(int lid) {
+    restClient.getChannelByLotteryId(lid).then((res) {
+      channelsInfo.putIfAbsent(lid, () => res.data);
+    });
+  }
+
+  void _showPopupMenu(Offset offset) async {
+    double left = offset.dx;
+    double top = offset.dy;
+    await showMenu(
+      context: context,
+      position: RelativeRect.fromLTRB(left * 0.8, top * 1.5, left, 0),
+      items: lotteryItems,
+      elevation: 8.0,
+    ).then((value) {
+      final lottery = lotteries.firstWhere(
+            (element) => element.lid == value,
+      );
+      if (value != null && _checkLotteryTime(lottery)) {
+        setState(() {
+          selectedLottery = lottery;
+        });
+      }
+    });
   }
 
   @override
@@ -72,21 +137,26 @@ class _PlayPageState extends State<PlayPage> {
                 icon: Icon(color: appColor, CustomIcons.home),
               ),
               Expanded(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'VN04:10',
-                      style: TextStyle(
-                        fontSize: 25,
-                        fontWeight: FontWeight.w500,
-                        color: appColor,
+                child: GestureDetector(
+                  onTapDown: (TapDownDetails details) {
+                    _showPopupMenu(details.globalPosition);
+                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        selectedLottery != null ? selectedLottery!.lnm : 'រាត្រីសួស្ដី',
+                        style: TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.w500,
+                          color: appColor,
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 5),
-                    Icon(CustomIcons.down_circle, size: 18, color: appColor),
-                  ],
+                      SizedBox(width: 5),
+                      Icon(CustomIcons.down_circle, size: 18, color: appColor),
+                    ],
+                  ),
                 ),
               ),
               IconButton(
@@ -141,7 +211,53 @@ class _PlayPageState extends State<PlayPage> {
                               children: [
                                 Expanded(
                                   child: TextButton(
-                                    onPressed: () {},
+                                    onPressed: () {
+                                      showModalBottomSheet<void>(
+                                        context: context,
+                                        builder: (BuildContext context) {
+                                          return Container(
+                                            height:
+                                                MediaQuery.of(
+                                                  context,
+                                                ).size.height,
+                                            color: Colors.white,
+                                            child: Center(
+                                              child: GridView.count(
+                                                primary: false,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      vertical: 20,
+                                                      horizontal: 10,
+                                                    ),
+                                                childAspectRatio: (3 / 1),
+                                                crossAxisSpacing: 10,
+                                                mainAxisSpacing: 10,
+                                                crossAxisCount: 3,
+                                                children:
+                                                    channelsInfo[selectedLottery!
+                                                            .lid]!
+                                                        .map((obj) {
+                                                          var w = ChannelWidget(
+                                                            model: obj,
+                                                            onPressed: () {
+                                                              setState(() {
+                                                                selectedChannel =
+                                                                    obj;
+                                                              });
+                                                              Navigator.pop(
+                                                                context,
+                                                              );
+                                                            },
+                                                          );
+                                                          return w;
+                                                        })
+                                                        .toList(),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    },
                                     style: TextButton.styleFrom(
                                       padding: EdgeInsets.zero,
                                       tapTargetSize:
@@ -154,7 +270,9 @@ class _PlayPageState extends State<PlayPage> {
                                       backgroundColor: buttonColor,
                                     ),
                                     child: Text(
-                                      'A',
+                                      selectedChannel != null
+                                          ? selectedChannel!.cnm
+                                          : '',
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 20,
@@ -616,8 +734,13 @@ class _PlayPageState extends State<PlayPage> {
         for (int i = 1; i < range.length; i++) {
           detail += ",${range[i].toString().padLeft(2, '0')}";
         }
-      } else{
-        int stepNo = (n2 - n1 <= 10) ? 1 : (num2[1] != num1[1]) ? 10 : 100;
+      } else {
+        int stepNo =
+            (n2 - n1 <= 10)
+                ? 1
+                : (num2[1] != num1[1])
+                ? 10
+                : 100;
 
         List<int> range = [];
         for (int i = n1; i <= n2; i += stepNo) {
@@ -626,7 +749,10 @@ class _PlayPageState extends State<PlayPage> {
 
         quantity = range.length;
         for (int i = 1; i < range.length; i++) {
-          detail += (i == 0)? range[i].toString().padLeft(3, '0') : ",${range[i].toString().padLeft(3, '0')}";
+          detail +=
+              (i == 0)
+                  ? range[i].toString().padLeft(3, '0')
+                  : ",${range[i].toString().padLeft(3, '0')}";
         }
       }
 
@@ -643,6 +769,9 @@ class _PlayPageState extends State<PlayPage> {
 
     print('Quantity: $quantity');
     print('Detail: $detail');
+    for (var element in lotteries) {
+      print('Lottery: ${element.lnm}');
+    }
   }
 
   bool compareNum() {
@@ -718,4 +847,15 @@ class _PlayPageState extends State<PlayPage> {
     final regex = RegExp(r'^(.)\1*$');
     return !regex.hasMatch(text);
   }
+
+  bool _checkLotteryTime(LotteryModel lottery) {
+    final now = DateTime.now();
+    final todayHour = now.hour;
+    final todayMinute = now.minute;
+    final enable =
+        todayHour < lottery.closedH ||
+            (todayHour == lottery.closedH && todayMinute <= lottery.closedM);
+    return enable;
+  }
+
 }

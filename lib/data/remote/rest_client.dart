@@ -1,10 +1,10 @@
+import 'package:l168/data/model/lottery_model.dart';
 import 'package:l168/data/network/api_result.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:dio/dio.dart';
 
-import '../model/refresh_token_req.dart';
+import '../model/channel_model.dart';
 import '../model/result_res_model.dart';
-import '../model/sign_in_req.dart';
 import '../network/base_response.dart';
 
 part 'rest_client.g.dart';
@@ -24,5 +24,13 @@ abstract class RestClient {
 
   @GET('lottery-result')
   Future<BaseResponse<List<ResultResModel>>> getResult(@Query('date') String date);
+
+  @GET('lotteries')
+  Future<BaseResponse<List<LotteryModel>>> getLotteries();
+
+  @GET("channels")
+  Future<BaseResponse<List<ChannelModel>>>  getChannelByLotteryId(
+    @Query("lid") int lid
+  );
 
 }
