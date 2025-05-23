@@ -15,6 +15,7 @@ import 'package:l168/views/widgets/channel_widget.dart';
 import 'package:l168/views/widgets/icon_button_widget.dart';
 import 'package:l168/views/widgets/text_button_widget.dart';
 import '../../custom_icons_icons.dart';
+import '../../data/model/play_model.dart';
 import '../widgets/text_field_widget.dart';
 
 class PlayPage extends StatefulWidget {
@@ -106,9 +107,7 @@ class _PlayPageState extends State<PlayPage> {
       items: lotteryItems,
       elevation: 8.0,
     ).then((value) {
-      final lottery = lotteries.firstWhere(
-            (element) => element.lid == value,
-      );
+      final lottery = lotteries.firstWhere((element) => element.lid == value);
       if (value != null && _checkLotteryTime(lottery)) {
         setState(() {
           selectedLottery = lottery;
@@ -146,7 +145,9 @@ class _PlayPageState extends State<PlayPage> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        selectedLottery != null ? selectedLottery!.lnm : 'រាត្រីសួស្ដី',
+                        selectedLottery != null
+                            ? selectedLottery!.lnm
+                            : 'រាត្រីសួស្ដី',
                         style: TextStyle(
                           fontSize: 25,
                           fontWeight: FontWeight.w500,
@@ -193,7 +194,57 @@ class _PlayPageState extends State<PlayPage> {
                       borderRadius: BorderRadius.circular(5),
                     ),
 
-                    child: Text('data'),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        Expanded(
+                          child: ListView.builder(
+                            scrollDirection: Axis.vertical,
+                            itemCount: 12,
+                            shrinkWrap: true,
+                            itemBuilder: (context, index) {
+                              return Column(
+                                children: [
+                                  Container(
+
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 20,
+                                      vertical: 5,
+                                    ),
+                                    width: double.infinity,
+                                    child: Text(
+                                      "date.lnm $index",
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                    ),
+                                    child: Text('data'),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                        Divider(color: Color(0xFFFFAB00), height: 1,),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          child: Row(
+                            spacing: 10,
+                            children: [
+                              Text('សរុប:', style: TextStyle(fontSize: 20)),
+                              Text('2450', style: TextStyle(fontSize: 20)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 SizedBox(width: 2),
@@ -756,15 +807,22 @@ class _PlayPageState extends State<PlayPage> {
         }
       }
 
-      /*vm.selectedChannel?.run {
-    val playModel = PlayModel(
-    cpid, num1, num2, price.toDouble(), quantity, detail, 1, cnm
-    )
-    preparePlaylistNum(playModel)
-    total(playModel)
-    }
+      if (selectedChannel != null) {
+        final playModel = PlayModel(
+          cpid: selectedChannel!.cpid,
+          num1: num1,
+          num2: num2,
+          price: double.parse(controllerAmt.text),
+          quantity: quantity,
+          detail: detail,
+          ord: 1,
+          cnm: selectedChannel!.cnm,
+        );
+        preparePlaylistNum(playModel);
+        total(playModel);
+      }
 
-    newNumber();*/
+      newNumber();
     }
 
     print('Quantity: $quantity');
@@ -772,6 +830,19 @@ class _PlayPageState extends State<PlayPage> {
     for (var element in lotteries) {
       print('Lottery: ${element.lnm}');
     }
+  }
+
+  void preparePlaylistNum(PlayModel playModel) {}
+
+  void total(PlayModel playModel) {}
+
+  void newNumber() {
+    setState(() {
+      controllerNum1.text = '';
+      controllerNum2.text = '';
+      controllerAmt.text = '';
+      isIterate = false;
+    });
   }
 
   bool compareNum() {
@@ -854,8 +925,7 @@ class _PlayPageState extends State<PlayPage> {
     final todayMinute = now.minute;
     final enable =
         todayHour < lottery.closedH ||
-            (todayHour == lottery.closedH && todayMinute <= lottery.closedM);
+        (todayHour == lottery.closedH && todayMinute <= lottery.closedM);
     return enable;
   }
-
 }

@@ -99,18 +99,8 @@ class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMi
               return Column(
                 children: [
                   Container(
-                    margin: EdgeInsets.only(
-                      left: 0,
-                      top: 5,
-                      right: 0,
-                      bottom: 5,
-                    ),
-                    padding: EdgeInsets.only(
-                      left: 20,
-                      top: 5,
-                      right: 20,
-                      bottom: 5,
-                    ),
+                    margin: EdgeInsets.symmetric(vertical: 5),
+                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 5),
                     width: double.infinity,
                     child: Text(
                       date.lnm,
@@ -122,7 +112,7 @@ class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMi
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(left: 5, right: 5, top: 0, bottom: 0),
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
                     child: getResultWidget(date.result),
                   ),
                 ],
