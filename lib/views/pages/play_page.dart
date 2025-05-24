@@ -8,6 +8,7 @@ import 'package:l168/data/core/colors_util.dart';
 import 'package:l168/data/core/string_util.dart';
 import 'package:l168/data/core/toast_util.dart';
 import 'package:l168/data/di/app_module.dart';
+import 'package:l168/data/item/play_type_item.dart';
 import 'package:l168/data/model/channel_model.dart';
 import 'package:l168/data/model/lottery_model.dart';
 import 'package:l168/views/widget_tree.dart';
@@ -200,41 +201,22 @@ class _PlayPageState extends State<PlayPage> {
                         Expanded(
                           child: ListView.builder(
                             scrollDirection: Axis.vertical,
-                            itemCount: 12,
+                            itemCount: groupList.length,
                             shrinkWrap: true,
                             itemBuilder: (context, index) {
-                              return Column(
-                                children: [
-                                  Container(
-
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 20,
-                                      vertical: 5,
-                                    ),
-                                    width: double.infinity,
-                                    child: Text(
-                                      "date.lnm $index",
-                                      style: TextStyle(
-                                        fontSize: 20,
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 5,
-                                    ),
-                                    child: Text('data'),
-                                  ),
-                                ],
-                              );
+                              final item = groupList[index];
+                              return item.type == 1? Text(item.name!, style: TextStyle(color: Colors.green,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,),) : Text(item.model!.num1.toString());
                             },
                           ),
                         ),
-                        Divider(color: Color(0xFFFFAB00), height: 1,),
+                        Divider(color: Color(0xFFFFAB00), height: 1),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
                           child: Row(
                             spacing: 10,
                             children: [
@@ -806,25 +788,24 @@ class _PlayPageState extends State<PlayPage> {
                   : ",${range[i].toString().padLeft(3, '0')}";
         }
       }
-
-      if (selectedChannel != null) {
-        final playModel = PlayModel(
-          cpid: selectedChannel!.cpid,
-          num1: num1,
-          num2: num2,
-          price: double.parse(controllerAmt.text),
-          quantity: quantity,
-          detail: detail,
-          ord: 1,
-          cnm: selectedChannel!.cnm,
-        );
-        preparePlaylistNum(playModel);
-        total(playModel);
-      }
-
-      newNumber();
     }
 
+    if (selectedChannel != null) {
+      final playModel = PlayModel(
+        cpid: selectedChannel!.cpid,
+        num1: num1,
+        num2: num2,
+        price: double.parse(controllerAmt.text),
+        quantity: quantity,
+        detail: detail,
+        ord: 1,
+        cnm: selectedChannel!.cnm,
+      );
+      preparePlaylistNum(playModel);
+      total(playModel);
+    }
+
+    newNumber();
     print('Quantity: $quantity');
     print('Detail: $detail');
     for (var element in lotteries) {
@@ -832,9 +813,31 @@ class _PlayPageState extends State<PlayPage> {
     }
   }
 
-  void preparePlaylistNum(PlayModel playModel) {}
+  List<PlayTypeItem> groupList = [];
+  final linkedHashMap = <String, List<PlayModel>>{};
+  void preparePlaylistNum(PlayModel playModel) {
+    groupList.clear();
+    final cnm = playModel.cnm;
+    if (cnm != null) {
+      if (!linkedHashMap.containsKey(cnm)) {
+        linkedHashMap[cnm] = [];
+      }
+      linkedHashMap[cnm]?.add(playModel);
+      for (String name in linkedHashMap.keys) {
+        groupList.add(PlayTypeItem(type: 1, name: name, model: null));
+        for (PlayModel aa in linkedHashMap[name]!) {
+          groupList.add(PlayTypeItem(type: 2, name: null, model: aa));
+        }
+      }
+      setState(() {
+        groupList;
+      });
+    }
+  }
 
-  void total(PlayModel playModel) {}
+  void total(PlayModel playModel) {
+    
+  }
 
   void newNumber() {
     setState(() {
@@ -842,6 +845,7 @@ class _PlayPageState extends State<PlayPage> {
       controllerNum2.text = '';
       controllerAmt.text = '';
       isIterate = false;
+      _focusNum1.requestFocus();
     });
   }
 
