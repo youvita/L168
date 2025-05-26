@@ -728,12 +728,11 @@ class _PlayPageState extends State<PlayPage> {
       }
     } else {
       if (num2.length == num1.length) {
-        if (!compareNum()) {
+        if (num1 == num2 || int.parse(num1) > int.parse(num2)) {
           toast('មិនត្រឹមត្រូវ');
-        } else if (_focusAmt2.hasFocus && amount.isNotEmpty) {
+        }else if (_focusAmt2.hasFocus && amount.isNotEmpty) {
           insertToBoard();
         }
-        ;
       } else {
         toast('មិនត្រឹមត្រូវ');
       }
@@ -756,7 +755,17 @@ class _PlayPageState extends State<PlayPage> {
       final n1 = int.parse(num1);
       final n2 = int.parse(num2);
       if (num1.length == 2) {
-        int stepNo = (n2 - n1 <= 10) ? 1 : 10;
+        int stepNo = 0;
+        if (isRepeatNumber(num1) && isRepeatNumber(num2)) {
+          stepNo = 11;
+        } else if(num1[0] == num2[0]) {
+          stepNo = 1;
+        } else if (num1[1] == num2[1]) {
+          stepNo = 10;
+        } else {
+          toast('មិនត្រឹមត្រូវ');
+          return;
+        }
         List<int> range = [];
         for (int i = n1; i <= n2; i += stepNo) {
           range.add(i);
@@ -768,13 +777,19 @@ class _PlayPageState extends State<PlayPage> {
           detail += ",${range[i].toString().padLeft(2, '0')}";
         }
       } else {
-        int stepNo =
-            (n2 - n1 <= 10)
-                ? 1
-                : (num2[1] != num1[1])
-                ? 10
-                : 100;
-
+        int stepNo = 0;
+        if (isRepeatNumber(num1) && isRepeatNumber(num2)) {
+          stepNo = 111;
+        } else if(num1[0] == num2[0] && num1[1] == num2[1]) {
+          stepNo = 1;
+        } else if (num1[0] == num2[0] && num1[2] == num2[2]) {
+          stepNo = 10;
+        } else if (num1[1] == num2[1] && num1[2] == num2[2]) {
+          stepNo = 100;
+        } else {
+          toast('មិនត្រឹមត្រូវ');
+          return;
+        }
         List<int> range = [];
         for (int i = n1; i <= n2; i += stepNo) {
           range.add(i);
@@ -849,38 +864,6 @@ class _PlayPageState extends State<PlayPage> {
     });
   }
 
-  bool compareNum() {
-    final num1 = controllerNum1.text;
-    final num2 = controllerNum2.text;
-    if (num1 == num2 || int.parse(num1) > int.parse(num2)) {
-      return false;
-    }
-
-    if (int.parse(num2) - int.parse(num1) <= 10) {
-      return true;
-    }
-    if (num1.length == 2) {
-      if (num1[0] != num2[0]) {
-        if (num1[1] != num2[1]) {
-          return false;
-        }
-      } else {
-        return true;
-      }
-    } else {
-      //num1.length == 3
-      int totalDiff = 0;
-      for (int i = 0; i < num1.length; i++) {
-        if (num2[i] != num1[i]) {
-          totalDiff++;
-        }
-      }
-
-      return totalDiff == 1;
-    }
-    return false;
-  }
-
   void iterate() {
     final text = controllerNum1.text;
     if (text.contains('x') || text.length < 2) {
@@ -905,22 +888,21 @@ class _PlayPageState extends State<PlayPage> {
         text.length >= 2 &&
         text.length <= 3 &&
         !text.contains("x") // If not contain x
-        &&
-        isNotEntirelyRepeatedCharacter(text)) {
+        && !isRepeatNumber(text)) {
       // If not the same number
       insertNum("x");
       _focusAmt1.requestFocus();
     }
   }
 
-  bool isNotEntirelyRepeatedCharacter(String text) {
+  bool isRepeatNumber(String text) {
     if (text.isEmpty) {
       return true;
     }
     // ^ asserts position at start of the string
     // $ asserts position at the end of the string
     final regex = RegExp(r'^(.)\1*$');
-    return !regex.hasMatch(text);
+    return regex.hasMatch(text);
   }
 
   bool _checkLotteryTime(LotteryModel lottery) {
