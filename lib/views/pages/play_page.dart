@@ -1,5 +1,4 @@
 import 'dart:collection';
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -16,6 +15,7 @@ import 'package:l168/views/widgets/channel_widget.dart';
 import 'package:l168/views/widgets/icon_button_widget.dart';
 import 'package:l168/views/widgets/text_button_widget.dart';
 import '../../custom_icons_icons.dart';
+import '../../data/model/lottery_play_req.dart';
 import '../../data/model/play_model.dart';
 import '../widgets/play_board_widget.dart';
 import '../widgets/text_field_widget.dart';
@@ -101,6 +101,34 @@ class _PlayPageState extends State<PlayPage> {
     });
   }
 
+  void saveAndPrint() {
+    List<PlayModel> listPlayModel = [];
+    //var total = 0.0
+    int ord = 0;
+    for(var item in groupList) {
+      if (item.type == 2){
+        ord++;
+        final obj = item.model;
+        obj?.ord = ord;
+        listPlayModel.add(obj!);
+      }
+    }
+
+    //binding.printLayout.recycler.adapter = PlayAdapterPrint(requireContext(), groupList)
+    //binding.printLayout.recycler.layoutManager = LinearLayoutManager(requireContext())
+
+    if (selectedLottery != null) {
+      if (total > 0){
+        final req = LotteryPlayReq(lid: selectedLottery!.lid, total: total, data: listPlayModel);
+        //vm.play(vm.lotteryPlayReq!!)
+        restClient.lotteryPlay(req);
+      } else {
+        toast("សូមបញ្ចូលទិន្នន័យ");
+      }
+    }
+
+  }
+
   void refreshMultiply(List<ChannelModel> list){
     for (var item in list) {
       multiply2Digit[item.cpid] = item.digit2;
@@ -172,7 +200,9 @@ class _PlayPageState extends State<PlayPage> {
                 ),
               ),
               IconButton(
-                onPressed: () {},
+                onPressed: () {
+                  saveAndPrint();
+                },
                 style: FilledButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -607,10 +637,12 @@ class _PlayPageState extends State<PlayPage> {
                   },
                 ),
               ),
-              const StaggeredGridTile.count(
+              StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: TextButtonWidget(text: 'វគ្គថ្មី'),
+                child: TextButtonWidget(text: 'វគ្គថ្មី', onPressed: () {
+                  newPlayBoard();
+                },),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 2,
@@ -828,13 +860,7 @@ class _PlayPageState extends State<PlayPage> {
       preparePlaylistNum(playModel);
       _total(playModel);
     }
-
     newNumber();
-    print('Quantity: $quantity');
-    print('Detail: $detail');
-    for (var element in lotteries) {
-      print('Lottery: ${element.lnm}');
-    }
   }
 
   List<PlayTypeItem> groupList = [];
@@ -849,8 +875,8 @@ class _PlayPageState extends State<PlayPage> {
       linkedHashMap[cnm]?.add(playModel);
       for (String name in linkedHashMap.keys) {
         groupList.add(PlayTypeItem(type: 1, name: name, model: null));
-        for (PlayModel aa in linkedHashMap[name]!) {
-          groupList.add(PlayTypeItem(type: 2, name: null, model: aa));
+        for (PlayModel o in linkedHashMap[name]!) {
+          groupList.add(PlayTypeItem(type: 2, name: null, model: o));
         }
       }
       setState(() {
@@ -929,6 +955,19 @@ class _PlayPageState extends State<PlayPage> {
       insertNum("x");
       _focusAmt1.requestFocus();
     }
+  }
+
+  void newPlayBoard() {
+    setState(() {
+      groupList.clear();
+      controllerNum1.text = '';
+      controllerNum2.text = '';
+      controllerAmt.text = '';
+      isIterate = false;
+      linkedHashMap.clear();
+      total = 0.0;
+      _focusNum1.requestFocus();
+    });
   }
 
   bool isRepeatNumber(String text) {

@@ -9,10 +9,10 @@ class PlayModel {
   final double price;
   final int quantity;
   final String detail;
-  final int ord;
+  int ord;
   final String? cnm;
 
-  const PlayModel({ // Use const constructor if all fields are final
+  PlayModel({ // Use const constructor if all fields are final
     required this.cpid,
     required this.num1,
     required this.num2,
