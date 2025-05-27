@@ -97,7 +97,16 @@ class _PlayPageState extends State<PlayPage> {
   void _getChannels(int lid) {
     restClient.getChannelByLotteryId(lid).then((res) {
       channelsInfo.putIfAbsent(lid, () => res.data);
+      refreshMultiply(channelsInfo[lid]!);
     });
+  }
+
+  void refreshMultiply(List<ChannelModel> list){
+    for (var item in list) {
+      multiply2Digit[item.cpid] = item.digit2;
+      multiply3Digit[item.cpid] = item.digit3;
+      multiply4Digit[item.cpid] = item.digit4;
+    }
   }
 
   void _showPopupMenu(Offset offset) async {
@@ -207,16 +216,7 @@ class _PlayPageState extends State<PlayPage> {
                             shrinkWrap: true,
                             itemBuilder: (context, index) {
                               final item = groupList[index];
-                              return item.type == 1
-                                  ? Text(
-                                    item.name!,
-                                    style: TextStyle(
-                                      color: Colors.green,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  )
-                                  : PlayBoardWidget(model: item.model!);
+                              return PlayBoardWidget(model: item);
                             },
                           ),
                         ),

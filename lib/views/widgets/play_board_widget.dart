@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:l168/custom_icons_icons.dart';
-import 'package:l168/data/model/play_model.dart';
+import 'package:l168/data/item/play_type_item.dart';
 
 class PlayBoardWidget extends StatelessWidget {
-  final PlayModel model;
+  final PlayTypeItem model;
   const PlayBoardWidget({super.key, required this.model});
 
   @override
   Widget build(BuildContext context) {
-    return model.num2?.isEmpty == true
+    final o = model.model;
+    return model.type == 1 ?
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: Text(
+        model.name!,
+        style: TextStyle(
+          color: Colors.green,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    ) : o?.num2?.isEmpty == true
         ? Row(
           mainAxisSize: MainAxisSize.max,
           spacing: 10,
@@ -17,10 +29,10 @@ class PlayBoardWidget extends StatelessWidget {
               width: 45,
               child: Align(
                 alignment: Alignment.centerRight,
-                child: Text('${model.num1}:', style: getTextStyle()),
+                child: Text('${o!.num1}:', style: getTextStyle()),
               ),
             ),
-            Text(model.price.toStringAsFixed(0), style: getTextStyle()),
+            Text(o.price.toStringAsFixed(0), style: getTextStyle()),
           ],
         )
         : Row(
@@ -33,19 +45,19 @@ class PlayBoardWidget extends StatelessWidget {
                 mainAxisSize: MainAxisSize.max,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('${model.num1}:', style: getTextStyle()),
+                  Text('${o!.num1}:', style: getTextStyle()),
                   Text(
-                    '(${model.quantity}) ',
+                    '(${o.quantity}) ',
                     style: TextStyle(fontSize: 12, color: Colors.red),
                   ),
-                  Text('${model.num2}:', style: getTextStyle()),
+                  Text('${o.num2}:', style: getTextStyle()),
                 ],
               ),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(model.price.toStringAsFixed(0), style: getTextStyle()),
+                Text(o.price.toStringAsFixed(0), style: getTextStyle()),
                 Row(
                   children: [
                     Text('', style: TextStyle(fontSize: 12)),
@@ -56,7 +68,7 @@ class PlayBoardWidget extends StatelessWidget {
                     ),
                   ],
                 ),
-                Text(model.price.toStringAsFixed(0), style: getTextStyle()),
+                Text(o.price.toStringAsFixed(0), style: getTextStyle()),
               ],
             ),
           ],
