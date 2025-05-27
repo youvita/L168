@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:l168/data/core/colors_util.dart';
-import 'package:l168/data/core/string_util.dart';
+import 'package:l168/data/extensions/string_util.dart';
 import 'package:l168/data/core/toast_util.dart';
 import 'package:l168/data/di/app_module.dart';
 import 'package:l168/data/item/play_type_item.dart';
@@ -17,6 +17,7 @@ import 'package:l168/views/widgets/icon_button_widget.dart';
 import 'package:l168/views/widgets/text_button_widget.dart';
 import '../../custom_icons_icons.dart';
 import '../../data/model/play_model.dart';
+import '../widgets/play_board_widget.dart';
 import '../widgets/text_field_widget.dart';
 
 class PlayPage extends StatefulWidget {
@@ -200,14 +201,22 @@ class _PlayPageState extends State<PlayPage> {
                       children: [
                         Expanded(
                           child: ListView.builder(
+                            padding: EdgeInsets.all(10),
                             scrollDirection: Axis.vertical,
                             itemCount: groupList.length,
                             shrinkWrap: true,
                             itemBuilder: (context, index) {
                               final item = groupList[index];
-                              return item.type == 1? Text(item.name!, style: TextStyle(color: Colors.green,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,),) : Text(item.model!.num1.toString());
+                              return item.type == 1
+                                  ? Text(
+                                    item.name!,
+                                    style: TextStyle(
+                                      color: Colors.green,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  )
+                                  : PlayBoardWidget(model: item.model!);
                             },
                           ),
                         ),
@@ -221,7 +230,7 @@ class _PlayPageState extends State<PlayPage> {
                             spacing: 10,
                             children: [
                               Text('សរុប:', style: TextStyle(fontSize: 20)),
-                              Text('2450', style: TextStyle(fontSize: 20)),
+                              Text(total.toStringAsFixed(0), style: TextStyle(fontSize: 20)),
                             ],
                           ),
                         ),
@@ -730,7 +739,7 @@ class _PlayPageState extends State<PlayPage> {
       if (num2.length == num1.length) {
         if (num1 == num2 || int.parse(num1) > int.parse(num2)) {
           toast('មិនត្រឹមត្រូវ');
-        }else if (_focusAmt2.hasFocus && amount.isNotEmpty) {
+        } else if (_focusAmt2.hasFocus && amount.isNotEmpty) {
           insertToBoard();
         }
       } else {
@@ -758,7 +767,7 @@ class _PlayPageState extends State<PlayPage> {
         int stepNo = 0;
         if (isRepeatNumber(num1) && isRepeatNumber(num2)) {
           stepNo = 11;
-        } else if(num1[0] == num2[0]) {
+        } else if (num1[0] == num2[0]) {
           stepNo = 1;
         } else if (num1[1] == num2[1]) {
           stepNo = 10;
@@ -780,7 +789,7 @@ class _PlayPageState extends State<PlayPage> {
         int stepNo = 0;
         if (isRepeatNumber(num1) && isRepeatNumber(num2)) {
           stepNo = 111;
-        } else if(num1[0] == num2[0] && num1[1] == num2[1]) {
+        } else if (num1[0] == num2[0] && num1[1] == num2[1]) {
           stepNo = 1;
         } else if (num1[0] == num2[0] && num1[2] == num2[2]) {
           stepNo = 10;
@@ -810,14 +819,14 @@ class _PlayPageState extends State<PlayPage> {
         cpid: selectedChannel!.cpid,
         num1: num1,
         num2: num2,
-        price: double.parse(controllerAmt.text),
+        price: double.parse(price),
         quantity: quantity,
         detail: detail,
         ord: 1,
         cnm: selectedChannel!.cnm,
       );
       preparePlaylistNum(playModel);
-      total(playModel);
+      _total(playModel);
     }
 
     newNumber();
@@ -850,8 +859,34 @@ class _PlayPageState extends State<PlayPage> {
     }
   }
 
-  void total(PlayModel playModel) {
+  final multiply2Digit = HashMap<int, int>();
+  final multiply3Digit = HashMap<int, int>();
+  final multiply4Digit = HashMap<int, int>();
+  double total = 0.0;
+  void _total(PlayModel playModel) {
+    final num1 = playModel.num1.replaceAll('x', '');
+    final cpid = playModel.cpid;
+    final price = playModel.price;
+    final quantity = playModel.quantity;
+    int? multiply = 1;
+    if (num1.length == 2) {
+      multiply = multiply2Digit[cpid];
+    } else if (num1.length == 3) {
+      multiply = multiply3Digit[cpid];
+    } else if (num1.length == 4) {
+      multiply = multiply4Digit[cpid];
+    } else {
+      multiply = 1;
+    }
+
+    setState(() {
+      total += price * quantity * (multiply??1);
+    });
     
+    /*
+
+    // For printing total
+    binding.printLayout.tvTotal.text = getString(R.string.total2, "$total")*/
   }
 
   void newNumber() {
@@ -888,7 +923,8 @@ class _PlayPageState extends State<PlayPage> {
         text.length >= 2 &&
         text.length <= 3 &&
         !text.contains("x") // If not contain x
-        && !isRepeatNumber(text)) {
+        &&
+        !isRepeatNumber(text)) {
       // If not the same number
       insertNum("x");
       _focusAmt1.requestFocus();
