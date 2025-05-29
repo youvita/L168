@@ -45,5 +45,10 @@
 		<true/>
 		<key>UIViewControllerBasedStatusBarAppearance</key>
 		<false/>
+
+		<key>NSBluetoothAlwaysUsageDescription</key>
+        <string>Need BLE permission</string>
+        <key>NSBluetoothPeripheralUsageDescription</key>
+        <string>Need BLE permission</string>
 	</dict>
 </plist>

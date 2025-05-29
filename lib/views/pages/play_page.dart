@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:math';
 
+import 'package:bluetooth_print_plus/bluetooth_print_plus.dart' hide Alignment;
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:l168/data/core/colors_util.dart';
@@ -13,12 +14,16 @@ import 'package:l168/data/model/lottery_model.dart';
 import 'package:l168/views/widget_tree.dart';
 import 'package:l168/views/widgets/channel_widget.dart';
 import 'package:l168/views/widgets/icon_button_widget.dart';
+import 'package:l168/views/widgets/play_board_paper_widget.dart';
 import 'package:l168/views/widgets/text_button_widget.dart';
+import 'package:widgets_to_image/widgets_to_image.dart';
 import '../../custom_icons_icons.dart';
 import '../../data/model/lottery_play_req.dart';
 import '../../data/model/play_model.dart';
+import '../../data/printer/command_tool.dart';
 import '../widgets/play_board_widget.dart';
 import '../widgets/text_field_widget.dart';
+import 'bluetooth_page.dart';
 
 class PlayPage extends StatefulWidget {
   final void Function(int) onDataChanged;
@@ -30,7 +35,7 @@ class PlayPage extends StatefulWidget {
 
 class _PlayPageState extends State<PlayPage> {
   final widgetTree = WidgetTree();
-
+  final controller = WidgetsToImageController();
   final lotteryItems = List<PopupMenuItem<int>>.empty(growable: true);
   final channelsInfo = HashMap<int, List<ChannelModel>?>();
   LotteryModel? selectedLottery;
@@ -105,8 +110,8 @@ class _PlayPageState extends State<PlayPage> {
     List<PlayModel> listPlayModel = [];
     //var total = 0.0
     int ord = 0;
-    for(var item in groupList) {
-      if (item.type == 2){
+    for (var item in groupList) {
+      if (item.type == 2) {
         ord++;
         final obj = item.model;
         obj?.ord = ord;
@@ -118,18 +123,23 @@ class _PlayPageState extends State<PlayPage> {
     //binding.printLayout.recycler.layoutManager = LinearLayoutManager(requireContext())
 
     if (selectedLottery != null) {
-      if (total > 0){
-        final req = LotteryPlayReq(lid: selectedLottery!.lid, total: total, data: listPlayModel);
+      if (total > 0) {
+        final req = LotteryPlayReq(
+          lid: selectedLottery!.lid,
+          total: total,
+          data: listPlayModel,
+        );
         //vm.play(vm.lotteryPlayReq!!)
-        restClient.lotteryPlay(req);
+        restClient.lotteryPlay(req).then((value) {
+
+        },);
       } else {
         toast("សូមបញ្ចូលទិន្នន័យ");
       }
     }
-
   }
 
-  void refreshMultiply(List<ChannelModel> list){
+  void refreshMultiply(List<ChannelModel> list) {
     for (var item in list) {
       multiply2Digit[item.cpid] = item.digit2;
       multiply3Digit[item.cpid] = item.digit3;
@@ -201,7 +211,12 @@ class _PlayPageState extends State<PlayPage> {
               ),
               IconButton(
                 onPressed: () {
-                  saveAndPrint();
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => BluetoothPage()));
+
+                  //saveAndPrint();
                 },
                 style: FilledButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -260,7 +275,10 @@ class _PlayPageState extends State<PlayPage> {
                             spacing: 10,
                             children: [
                               Text('សរុប:', style: TextStyle(fontSize: 20)),
-                              Text(total.toStringAsFixed(0), style: TextStyle(fontSize: 20)),
+                              Text(
+                                total.toStringAsFixed(0),
+                                style: TextStyle(fontSize: 20),
+                              ),
                             ],
                           ),
                         ),
@@ -640,9 +658,12 @@ class _PlayPageState extends State<PlayPage> {
               StaggeredGridTile.count(
                 crossAxisCellCount: 1,
                 mainAxisCellCount: 1,
-                child: TextButtonWidget(text: 'វគ្គថ្មី', onPressed: () {
-                  newPlayBoard();
-                },),
+                child: TextButtonWidget(
+                  text: 'វគ្គថ្មី',
+                  onPressed: () {
+                    newPlayBoard();
+                  },
+                ),
               ),
               StaggeredGridTile.count(
                 crossAxisCellCount: 2,
@@ -661,6 +682,10 @@ class _PlayPageState extends State<PlayPage> {
               ),
             ],
           ),
+        ),
+        Visibility(
+          visible: false,
+          child: PlayBoardPaperWidget(controller: controller),
         ),
       ],
     );
@@ -906,9 +931,9 @@ class _PlayPageState extends State<PlayPage> {
     }
 
     setState(() {
-      total += price * quantity * (multiply??1);
+      total += price * quantity * (multiply ?? 1);
     });
-    
+
     /*
 
     // For printing total
@@ -988,5 +1013,14 @@ class _PlayPageState extends State<PlayPage> {
         todayHour < lottery.closedH ||
         (todayHour == lottery.closedH && todayMinute <= lottery.closedM);
     return enable;
+  }
+
+  void _print() async {
+    final bytes = await controller.capture();
+    if (bytes == null) {
+      return;
+    }
+    final cmd = await CommandTool.escImageCmd(bytes);
+    await BluetoothPrintPlus.write(cmd);
   }
 }

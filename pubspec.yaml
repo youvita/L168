@@ -59,6 +59,10 @@ dependencies:
   scrollable_positioned_list: ^0.3.8
   # Splash Screen
   flutter_native_splash: ^2.4.6
+  # Bluetooth
+  bluetooth_print_plus: ^2.4.6
+  # Widget to image
+  widgets_to_image: 1.0.0
 
 dev_dependencies:
   flutter_test:
