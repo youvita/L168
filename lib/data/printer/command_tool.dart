@@ -97,9 +97,9 @@ class CommandTool {
   /// escImageCmd
   static Future<Uint8List?> escImageCmd(Uint8List image) async {
     await escCommand.cleanCommand();
-    await escCommand.print();
+    //await escCommand.print();
     await escCommand.image(image: image);
-    await escCommand.print();
+    await escCommand.print(feedLines: 5);
     final cmd = await escCommand.getCommand();
     return cmd;
   }

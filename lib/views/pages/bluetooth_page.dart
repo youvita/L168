@@ -98,7 +98,7 @@ class _BluetoothPageState extends State<BluetoothPage> {
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-          title: const Text('BluetoothPrintPlus'),
+          title: const Text('ជ្រើសរើសម៉ាស៊ីនព្រីន'),
         ),
         body: SafeArea(
             child: BluetoothPrintPlus.isBlueOn

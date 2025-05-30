@@ -8,15 +8,21 @@ class PlayBoardPaperWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WidgetsToImage(
-      controller: controller,
-      child: Container(
-        color: Colors.white,
-        width: 64,
-        child: Center(
-          child: Text(
-            'យួនពេលល្ងាច',
-            style: TextStyle(fontSize: 7, fontWeight: FontWeight.w400),
+    return Opacity( // We can't print if widget is hidden
+      opacity: 0.01,
+      child: WidgetsToImage(
+        controller: controller,
+        child: Container(
+          color: Colors.white,
+          width: 64,
+          child: Column(
+          mainAxisSize: MainAxisSize.min,
+            children: [Center(
+              child: Text(
+                'យួនពេលល្ងាច',
+                style: TextStyle(fontSize: 7, fontWeight: FontWeight.w400),
+              ),
+            )],
           ),
         ),
       ),
