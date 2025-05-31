@@ -99,7 +99,8 @@ class CommandTool {
     await escCommand.cleanCommand();
     //await escCommand.print();
     await escCommand.image(image: image);
-    await escCommand.print(feedLines: 5);
+    await escCommand.print(feedLines: 4);
+
     final cmd = await escCommand.getCommand();
     return cmd;
   }

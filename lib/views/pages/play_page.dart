@@ -169,7 +169,7 @@ class _PlayPageState extends State<PlayPage> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        PlayBoardPaperWidget(controller: controller),
+        PlayBoardPaperWidget(controller: controller, groupList: groupList, total: total),
         Column(
         mainAxisSize: MainAxisSize.max,
         children: [
@@ -258,7 +258,7 @@ class _PlayPageState extends State<PlayPage> {
                         children: [
                           Expanded(
                             child: ListView.builder(
-                              padding: EdgeInsets.all(10),
+                              padding: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
                               scrollDirection: Axis.vertical,
                               itemCount: groupList.length,
                               shrinkWrap: true,

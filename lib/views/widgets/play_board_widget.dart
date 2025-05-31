@@ -4,29 +4,33 @@ import 'package:l168/data/item/play_type_item.dart';
 
 class PlayBoardWidget extends StatelessWidget {
   final PlayTypeItem model;
-  const PlayBoardWidget({super.key, required this.model});
+  final int printerDividerSize;
+  const PlayBoardWidget({
+    super.key,
+    required this.model,
+    this.printerDividerSize = 1,
+  });
 
   @override
   Widget build(BuildContext context) {
     final o = model.model;
-    return model.type == 1 ?
-    Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: Text(
-        model.name!,
-        style: TextStyle(
-          color: Colors.green,
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    ) : o?.num2?.isEmpty == true
+    return model.type == 1
+        ? Text(
+          model.name!,
+          style: TextStyle(
+            height: printerDividerSize > 1 ? 1 : 0,
+            color: Colors.green,
+            fontSize: 14 / printerDividerSize,
+            fontWeight: FontWeight.w400,
+          ),
+        )
+        : o?.num2?.isEmpty == true
         ? Row(
-          mainAxisSize: MainAxisSize.max,
-          spacing: 10,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 10 / printerDividerSize,
           children: [
             SizedBox(
-              width: 45,
+              width: 45 / printerDividerSize,
               child: Align(
                 alignment: Alignment.centerRight,
                 child: Text('${o!.num1}:', style: getTextStyle()),
@@ -36,11 +40,11 @@ class PlayBoardWidget extends StatelessWidget {
           ],
         )
         : Row(
-          mainAxisSize: MainAxisSize.max,
-          spacing: 10,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 10 / printerDividerSize,
           children: [
             SizedBox(
-              width: 45,
+              width: 45 / printerDividerSize,
               child: Column(
                 mainAxisSize: MainAxisSize.max,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -48,7 +52,12 @@ class PlayBoardWidget extends StatelessWidget {
                   Text('${o!.num1}:', style: getTextStyle()),
                   Text(
                     '(${o.quantity}) ',
-                    style: TextStyle(fontSize: 12, color: Colors.red),
+                    style: TextStyle(
+                      fontSize: 12 / printerDividerSize,
+                      color: Colors.red,
+                      fontWeight: FontWeight.w300,
+                      height: printerDividerSize > 1 ? 1 : 0,
+                    ),
                   ),
                   Text('${o.num2}:', style: getTextStyle()),
                 ],
@@ -60,10 +69,13 @@ class PlayBoardWidget extends StatelessWidget {
                 Text(o.price.toStringAsFixed(0), style: getTextStyle()),
                 Row(
                   children: [
-                    Text('', style: TextStyle(fontSize: 12)),
+                    Text(
+                      '',
+                      style: TextStyle(fontSize: 12 / printerDividerSize),
+                    ),
                     Icon(
                       CustomIcons.fa_long_arrow_down_thin,
-                      size: 12,
+                      size: 12 / printerDividerSize,
                       color: Colors.red,
                     ),
                   ],
@@ -77,10 +89,10 @@ class PlayBoardWidget extends StatelessWidget {
 
   TextStyle getTextStyle() {
     return TextStyle(
-      fontSize: 15,
+      fontSize: 15 / printerDividerSize,
       color: Colors.black,
-      fontWeight: FontWeight.w400,
+      fontWeight: printerDividerSize > 1 ? FontWeight.w300 : FontWeight.w400,
+      height: printerDividerSize > 1 ? 1 : 0, // If for print paper height 1 (wrap text) no space vertically
     );
   }
-
 }
