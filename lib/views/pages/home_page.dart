@@ -58,7 +58,7 @@ class _HomePageState extends State<HomePage>
               child: GestureDetector(
                 onTap: () {},
                 child: Image(
-                  image: AssetImage('assets/images/profile.png'),
+                  image: AssetImage('assets/images/exit.png'),
                   fit: BoxFit.cover,
                   height: 30,
                 ),
@@ -73,11 +73,7 @@ class _HomePageState extends State<HomePage>
               padding: const EdgeInsets.all(10.0),
               child: GestureDetector(
                 onTap: () {},
-                child: Image(
-                  image: AssetImage('assets/images/exit.png'),
-                  fit: BoxFit.cover,
-                  height: 30,
-                ),
+                child: Text('data'),
               ),
             ),
           ],

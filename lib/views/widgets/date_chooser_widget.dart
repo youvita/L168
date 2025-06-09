@@ -33,7 +33,7 @@ class DateChooserWidget extends StatelessWidget {
             return Text(
               '${_monthName(value.month)} ${value.year}',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 16,
                 color: Colors.black,
                 fontWeight: FontWeight.bold,
               ),

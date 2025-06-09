@@ -18,12 +18,12 @@ Future initLocator() async {
           () => AppStorageImp()
   );
 
-  final dio = DioClient().buildDioClient("http://172.20.10.5:8081/api/mobile/");
+  final dio = DioClient().buildDioClient("http://192.168.0.102:8081/api/mobile/");
   sl.registerLazySingleton<RestClient>(
           () => RestClient(dio)
   );
 
-  final dioPublic = DioClient().buildPublicDioClient("http://172.20.10.5:8081/api/mobile/");
+  final dioPublic = DioClient().buildPublicDioClient("http://192.168.0.102:8081/api/mobile/");
   sl.registerLazySingleton<PublicRestClient>(
           () => PublicRestClient(dioPublic)
   );
