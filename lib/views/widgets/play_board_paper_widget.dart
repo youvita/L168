@@ -70,7 +70,7 @@ class PlayBoardPaperWidget extends StatelessWidget {
                 'ពិនិត្យអោយច្បាស់ ស៊ីសងតាមកន្ទុយ',
                 style: TextStyle(fontSize: 3, fontWeight: FontWeight.w300),
               ),
-              Text('.', style: TextStyle(fontSize: 3, fontWeight: FontWeight.w100),)
+              Text('', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w100),),
             ],
           ),
         ),

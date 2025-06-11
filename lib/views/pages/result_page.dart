@@ -127,7 +127,7 @@ class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMi
   Widget getResultWidget(List<ResultModel> results) {
     bool isMulti = results.any((element) => element.multi);
     return StaggeredGrid.count(
-      crossAxisCount: isMulti ? 3 : 4,
+      crossAxisCount: 4,
       mainAxisSpacing: 5,
       crossAxisSpacing: 5,
       children: getStaggeredGridTile(results, isMulti),
