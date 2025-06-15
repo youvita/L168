@@ -1,5 +1,15 @@
-import 'package:flutter/material.dart';
+import 'dart:typed_data';
 
+import 'package:bluetooth_print_plus/bluetooth_print_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:l168/data/model/play_model.dart';
+import 'package:l168/views/widgets/play_board_paper_widget.dart';
+import 'package:widgets_to_image/widgets_to_image.dart';
+
+import '../../data/item/play_type_item.dart';
+import '../../data/printer/command_tool.dart';
+import '../../data/printer/test_print_widget.dart';
 import 'bluetooth_page.dart';
 
 class SettingPage extends StatefulWidget {
@@ -11,6 +21,11 @@ class SettingPage extends StatefulWidget {
 
 class _SettingPageState extends State<SettingPage>
     with AutomaticKeepAliveClientMixin {
+
+  final WidgetsToImageController controller = WidgetsToImageController();
+  final WidgetsToImageController controllerSpace = WidgetsToImageController();
+  static final escCommand = EscCommand();
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -99,11 +114,63 @@ class _SettingPageState extends State<SettingPage>
                   ),
                 ),
               ),
+              // GestureDetector(
+              //   onTap: () {
+              //     _print();
+              //   },
+              //   child: Card(
+              //     color: Color.fromARGB(100, 60, 195, 242),
+              //     child: Padding(
+              //       padding: const EdgeInsets.all(8.0),
+              //       child: Column(
+              //         mainAxisAlignment: MainAxisAlignment.center,
+              //         mainAxisSize: MainAxisSize.min,
+              //         children: [
+              //           Icon(Icons.person_3, color: Colors.white),
+              //           Text(
+              //             "Test Print",
+              //             style: TextStyle(fontSize: 18, color: Colors.white),
+              //           ),
+              //         ],
+              //       ),
+              //     ),
+              //   ),
+              // )
             ],
           ),
         ),
+        TestPrintWidget(
+          controller: controller,
+          groupList: [
+            PlayTypeItem(
+                name: 'test',
+                model: PlayModel(
+                    cpid: 0,
+                    num1: 'test',
+                    num2: 'test',
+                    price: 0,
+                    quantity: 0,
+                    detail: '',
+                    ord: 0,
+                    cnm: 'test'), type: 0
+            )
+          ],
+          total: 1000,
+        )
       ],
     );
+  }
+
+  void _print() async {
+    final bytes = await controller.capture();
+    if (bytes == null) {
+      return;
+    }
+
+    await escCommand.cleanCommand();
+    await escCommand.image(image: bytes);
+    final cmd = await escCommand.getCommand();
+    BluetoothPrintPlus.write(cmd);
   }
 
   @override
