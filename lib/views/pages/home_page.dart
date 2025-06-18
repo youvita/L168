@@ -56,7 +56,9 @@ class _HomePageState extends State<HomePage>
             Padding(
               padding: const EdgeInsets.all(10.0),
               child: GestureDetector(
-                onTap: () {},
+                onTap: () {
+                  storage.clearData();
+                },
                 child: Image(
                   image: AssetImage('assets/images/exit.png'),
                   fit: BoxFit.cover,
