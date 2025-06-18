@@ -4,7 +4,7 @@ import 'package:l168/data/item/play_type_item.dart';
 
 class PlayBoardWidget extends StatelessWidget {
   final PlayTypeItem model;
-  final int printerDividerSize;
+  final double printerDividerSize;
   const PlayBoardWidget({
     super.key,
     required this.model,
@@ -18,10 +18,11 @@ class PlayBoardWidget extends StatelessWidget {
         ? Text(
           model.name!,
           style: TextStyle(
+            fontFamily: 'NotoSansKhmer',
             height: printerDividerSize > 1 ? 1 : 0,
             color: Colors.green,
             fontSize: 14 / printerDividerSize,
-            fontWeight: FontWeight.w400,
+            fontWeight: FontWeight.w300,
           ),
         )
         : o?.num2?.isEmpty == true
@@ -91,7 +92,7 @@ class PlayBoardWidget extends StatelessWidget {
     return TextStyle(
       fontSize: 15 / printerDividerSize,
       color: Colors.black,
-      fontWeight: printerDividerSize > 1 ? FontWeight.w300 : FontWeight.w400,
+      fontWeight: printerDividerSize > 1 ? FontWeight.w200 : FontWeight.w300,
       height: printerDividerSize > 1 ? 1 : 0, // If for print paper height 1 (wrap text) no space vertically
     );
   }
