@@ -50,211 +50,215 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      child: Container(
-        width: double.infinity,
-        height: double.infinity,
-        margin: EdgeInsets.only(top: 0),
-        color: Colors.white,
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            Expanded(
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Container(
+              width: double.infinity,
+              margin: EdgeInsets.only(top: 0),
+              color: Colors.white,
               child: Column(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 30),
+                        child: const Image(image: AssetImage('assets/icon/splash.png'), width: 90, height: 90,),
+                      ),
+                      const Text('ចូលក្នុងប្រព័ន្ធ', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w600)),
+                      SizedBox(height: 20,),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.max,
+                        children: [
+                          Text('លេខទូរស័ព្ទ:', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                          SizedBox(width: 10,),
+                          SizedBox(
+                            width: 180,
+                            height: 40,
+                            child: TextField(
+                              showCursor: false,
+                              readOnly: true,
+                              controller: controllerPhone,
+                              focusNode: _focusPhone,
+                              style: TextStyle(fontSize: 20, color: Colors.black),
+                              keyboardType: TextInputType.number,
+                              textAlignVertical: TextAlignVertical.center,
+                              decoration: InputDecoration(
+                                hintText: 'បញ្ចូលលេខទូរស័ព្ទ',
+                                hintStyle: TextStyle(fontSize: 15, color: Colors.grey),
+                                contentPadding: EdgeInsets.only(left: 10, right: 10),
+                                constraints: BoxConstraints(maxHeight: 40),
+                                counterText: '',
+                                filled: true,
+                                fillColor: Color(0x77E2C792),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(5)),
+                                  borderSide: BorderSide(color: Colors.red),
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(5),
+                                  borderSide: BorderSide(color: Colors.white, width: 1.0),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(5)),
+                                  borderSide: BorderSide(color: Colors.black26),
+                                ),
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                      SizedBox(height: 10,),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.max,
+                        children: [
+                          Text('លេខសំងាត់:', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                          SizedBox(width: 10,),
+                          SizedBox(
+                            width: 180,
+                            height: 40,
+                            child: TextField(
+                              showCursor: false,
+                              readOnly: true,
+                              controller: controllerPwd,
+                              focusNode: _focusPwd,
+                              obscureText: true,
+                              enableSuggestions: false,
+                              autocorrect: false,
+                              style: TextStyle(fontSize: 20, color: Colors.black),
+                              keyboardType: TextInputType.number,
+                              textAlignVertical: TextAlignVertical.center,
+                              decoration: InputDecoration(
+                                hintText: 'បញ្ចូលលេខសំងាត់',
+                                hintStyle: TextStyle(fontSize: 15, color: Colors.grey),
+                                contentPadding: EdgeInsets.only(left: 10, right: 10),
+                                constraints: BoxConstraints(maxHeight: 40),
+                                counterText: '',
+                                filled: true,
+                                fillColor: Color(0x77E2C792),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(5)),
+                                  borderSide: BorderSide(color: Colors.red),
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(5),
+                                  borderSide: BorderSide(color: Colors.white, width: 1.0),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(5)),
+                                  borderSide: BorderSide(color: Colors.black26),
+                                ),
+                              ),
+                            ),
+                          )
+                        ],
+                      )
+                    ],
+                  ),
                   Padding(
-                    padding: const EdgeInsets.only(top: 30),
-                    child: const Image(image: AssetImage('assets/icon/splash.png'), width: 90, height: 90,),
-                  ),
-                  const Text('ចូលក្នុងប្រព័ន្ធ', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w600)),
-                  SizedBox(height: 20,),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
-                      Text('លេខទូរស័ព្ទ:', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-                      SizedBox(width: 10,),
-                      SizedBox(
-                        width: 180,
-                        height: 40,
-                        child: TextField(
-                          showCursor: false,
-                          readOnly: true,
-                          controller: controllerPhone,
-                          focusNode: _focusPhone,
-                          style: TextStyle(fontSize: 20, color: Colors.black),
-                          keyboardType: TextInputType.number,
-                          textAlignVertical: TextAlignVertical.center,
-                          decoration: InputDecoration(
-                            hintText: 'បញ្ចូលលេខទូរស័ព្ទ',
-                            hintStyle: TextStyle(fontSize: 15, color: Colors.grey),
-                            contentPadding: EdgeInsets.only(left: 10, right: 10),
-                            constraints: BoxConstraints(maxHeight: 40),
-                            counterText: '',
-                            filled: true,
-                            fillColor: Color(0x77E2C792),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(5)),
-                              borderSide: BorderSide(color: Colors.red),
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(5),
-                              borderSide: BorderSide(color: Colors.white, width: 1.0),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(5)),
-                              borderSide: BorderSide(color: Colors.black26),
-                            ),
-                          ),
+                    padding: const EdgeInsets.only(left: 3, right: 3, bottom: 20),
+                    child: StaggeredGrid.count(
+                      axisDirection: AxisDirection.down,
+                      crossAxisCount: 3,
+                      mainAxisSpacing: 2,
+                      crossAxisSpacing: 2,
+                      children: [
+                        StaggeredGridTile.count(
+                          crossAxisCellCount: 1,
+                          mainAxisCellCount: 1,
+                          child: TextButtonWidget(text: '7', onPressed: (){
+                            inputText('7');
+                          },),
                         ),
-                      )
-                    ],
-                  ),
-                  SizedBox(height: 10,),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
-                      Text('លេខសំងាត់:', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-                      SizedBox(width: 10,),
-                      SizedBox(
-                        width: 180,
-                        height: 40,
-                        child: TextField(
-                          showCursor: false,
-                          readOnly: true,
-                          controller: controllerPwd,
-                          focusNode: _focusPwd,
-                          obscureText: true,
-                          enableSuggestions: false,
-                          autocorrect: false,
-                          style: TextStyle(fontSize: 20, color: Colors.black),
-                          keyboardType: TextInputType.number,
-                          textAlignVertical: TextAlignVertical.center,
-                          decoration: InputDecoration(
-                            hintText: 'បញ្ចូលលេខសំងាត់',
-                            hintStyle: TextStyle(fontSize: 15, color: Colors.grey),
-                            contentPadding: EdgeInsets.only(left: 10, right: 10),
-                            constraints: BoxConstraints(maxHeight: 40),
-                            counterText: '',
-                            filled: true,
-                            fillColor: Color(0x77E2C792),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(5)),
-                              borderSide: BorderSide(color: Colors.red),
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(5),
-                              borderSide: BorderSide(color: Colors.white, width: 1.0),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(5)),
-                              borderSide: BorderSide(color: Colors.black26),
-                            ),
-                          ),
+                        StaggeredGridTile.count(
+                          crossAxisCellCount: 1,
+                          mainAxisCellCount: 1,
+                          child: TextButtonWidget(text: '8', onPressed: (){
+                            inputText('8');
+                          },),
                         ),
-                      )
-                    ],
+                        StaggeredGridTile.count(
+                          crossAxisCellCount: 1,
+                          mainAxisCellCount: 1,
+                          child: TextButtonWidget(text: '9', onPressed: (){
+                            inputText('9');
+                          }),
+                        ),
+                        StaggeredGridTile.count(
+                          crossAxisCellCount: 1,
+                          mainAxisCellCount: 1,
+                          child: TextButtonWidget(text: '4', onPressed: (){
+                            inputText('4');
+                          }),
+                        ),
+                        StaggeredGridTile.count(
+                          crossAxisCellCount: 1,
+                          mainAxisCellCount: 1,
+                          child: TextButtonWidget(text: '5', onPressed: (){
+                            inputText('5');
+                          }),
+                        ),
+                        StaggeredGridTile.count(
+                          crossAxisCellCount: 1,
+                          mainAxisCellCount: 1,
+                          child: TextButtonWidget(text: '6', onPressed: (){
+                            inputText('6');
+                          }),
+                        ),
+                        StaggeredGridTile.count(
+                          crossAxisCellCount: 1,
+                          mainAxisCellCount: 1,
+                          child: TextButtonWidget(text: '1', onPressed: (){
+                            inputText('1');
+                          }),
+                        ),
+                        StaggeredGridTile.count(
+                          crossAxisCellCount: 1,
+                          mainAxisCellCount: 1,
+                          child: TextButtonWidget(text: '2', onPressed: (){
+                            inputText('2');
+                          }),
+                        ),
+                        StaggeredGridTile.count(
+                          crossAxisCellCount: 1,
+                          mainAxisCellCount: 1,
+                          child: TextButtonWidget(text: '3', onPressed: (){
+                            inputText('3');
+                          }),
+                        ),
+                        StaggeredGridTile.count(
+                          crossAxisCellCount: 1,
+                          mainAxisCellCount: 1,
+                          child: TextButtonWidget(text: '0', onPressed: (){
+                            inputText('0');
+                          }),
+                        ),
+                        StaggeredGridTile.count(
+                          crossAxisCellCount: 1,
+                          mainAxisCellCount: 1,
+                          child: IconButtonWidget(icon: CustomIcons.backspace_fill, onPressed: () {
+                            deleteText();
+                          },),
+                        ),
+                        StaggeredGridTile.count(
+                          crossAxisCellCount: 1,
+                          mainAxisCellCount: 1,
+                          child: IconButtonWidget(icon: CustomIcons.ic_return, onPressed: () {
+                            onLoginPressed();
+                          }),
+                        ),
+                      ],
+                    ),
                   )
                 ],
               ),
             ),
-
-            Padding(
-              padding: const EdgeInsets.only(left: 3, right: 3),
-              child: StaggeredGrid.count(
-                axisDirection: AxisDirection.down,
-                crossAxisCount: 3,
-                mainAxisSpacing: 2,
-                crossAxisSpacing: 2,
-                children: [
-                  StaggeredGridTile.count(
-                    crossAxisCellCount: 1,
-                    mainAxisCellCount: 1,
-                    child: TextButtonWidget(text: '7', onPressed: (){
-                      inputText('7');
-                    },),
-                  ),
-                  StaggeredGridTile.count(
-                    crossAxisCellCount: 1,
-                    mainAxisCellCount: 1,
-                    child: TextButtonWidget(text: '8', onPressed: (){
-                      inputText('8');
-                    },),
-                  ),
-                  StaggeredGridTile.count(
-                    crossAxisCellCount: 1,
-                    mainAxisCellCount: 1,
-                    child: TextButtonWidget(text: '9', onPressed: (){
-                      inputText('9');
-                    }),
-                  ),
-                  StaggeredGridTile.count(
-                    crossAxisCellCount: 1,
-                    mainAxisCellCount: 1,
-                    child: TextButtonWidget(text: '4', onPressed: (){
-                      inputText('4');
-                    }),
-                  ),
-                  StaggeredGridTile.count(
-                    crossAxisCellCount: 1,
-                    mainAxisCellCount: 1,
-                    child: TextButtonWidget(text: '5', onPressed: (){
-                      inputText('5');
-                    }),
-                  ),
-                  StaggeredGridTile.count(
-                    crossAxisCellCount: 1,
-                    mainAxisCellCount: 1,
-                    child: TextButtonWidget(text: '6', onPressed: (){
-                      inputText('6');
-                    }),
-                  ),
-                  StaggeredGridTile.count(
-                    crossAxisCellCount: 1,
-                    mainAxisCellCount: 1,
-                    child: TextButtonWidget(text: '1', onPressed: (){
-                      inputText('1');
-                    }),
-                  ),
-                  StaggeredGridTile.count(
-                    crossAxisCellCount: 1,
-                    mainAxisCellCount: 1,
-                    child: TextButtonWidget(text: '2', onPressed: (){
-                      inputText('2');
-                    }),
-                  ),
-                  StaggeredGridTile.count(
-                    crossAxisCellCount: 1,
-                    mainAxisCellCount: 1,
-                    child: TextButtonWidget(text: '3', onPressed: (){
-                      inputText('3');
-                    }),
-                  ),
-                  StaggeredGridTile.count(
-                    crossAxisCellCount: 1,
-                    mainAxisCellCount: 1,
-                    child: TextButtonWidget(text: '0', onPressed: (){
-                      inputText('0');
-                    }),
-                  ),
-                  StaggeredGridTile.count(
-                    crossAxisCellCount: 1,
-                    mainAxisCellCount: 1,
-                    child: IconButtonWidget(icon: CustomIcons.backspace_fill, onPressed: () {
-                      deleteText();
-                    },),
-                  ),
-                  StaggeredGridTile.count(
-                    crossAxisCellCount: 1,
-                    mainAxisCellCount: 1,
-                    child: IconButtonWidget(icon: CustomIcons.ic_return, onPressed: () {
-                      onLoginPressed();
-                    }),
-                  ),
-                ],
-              ),
-            )
-          ],
+          ),
         ),
       ),
     );

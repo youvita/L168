@@ -48,14 +48,10 @@
 		<key>UIViewControllerBasedStatusBarAppearance</key>
 		<false/>
 
-		<key>NSBluetoothAlwaysUsageDescription</key>
-        <string>Need BLE permission</string>
         <key>NSBluetoothPeripheralUsageDescription</key>
-        <string>Need BLE permission</string>
+        <string>This app uses Bluetooth to communicate with peripherals.</string>
         <key>NSBluetoothAlwaysUsageDescription</key>
-        <string>Allow App use bluetooth?</string>
-        <key>NSBluetoothPeripheralUsageDescription</key>
-        <string>Allow App use bluetooth?</string>
+        <string>This app uses Bluetooth to connect to nearby devices for printer.</string>
         <key>UIBackgroundModes</key>
         <array>
             <string>bluetooth-central</string>
