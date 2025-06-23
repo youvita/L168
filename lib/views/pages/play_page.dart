@@ -692,10 +692,6 @@ class _PlayPageState extends State<PlayPage> {
     );
   }
 
-  void getPlaylist(String date) {
-    restClient.getPlaylist(1, 20, date);
-  }
-
   @override
   bool get wantKeepAlive => true;
 

@@ -1,3 +1,4 @@
+import 'package:l168/data/model/home_model.dart';
 import 'package:l168/data/model/lottery_model.dart';
 import 'package:l168/data/network/api_result.dart';
 import 'package:retrofit/retrofit.dart';
@@ -15,7 +16,7 @@ abstract class RestClient {
   factory RestClient(Dio dio, {String baseUrl}) = _RestClient;
 
   @GET('playlist')
-  Future<ApiResult> getPlaylist(
+  Future<BaseResponse<List<HomeModel>>> getPlaylist(
     @Query('page') int page,
     @Query('size') int size,
     @Query('date') String date,

@@ -18,7 +18,11 @@ class _RestClient implements RestClient {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<ApiResult> getPlaylist(int page, int size, String date) async {
+  Future<BaseResponse<List<HomeModel>>> getPlaylist(
+    int page,
+    int size,
+    String date,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'page': page,
@@ -27,7 +31,7 @@ class _RestClient implements RestClient {
     };
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<ApiResult>(
+    final _options = _setStreamType<BaseResponse<List<HomeModel>>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -38,9 +42,18 @@ class _RestClient implements RestClient {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late ApiResult _value;
+    late BaseResponse<List<HomeModel>> _value;
     try {
-      _value = ApiResult.fromJson(_result.data!);
+      _value = BaseResponse<List<HomeModel>>.fromJson(
+        _result.data!,
+        (json) => json is List<dynamic>
+            ? json
+                  .map<HomeModel>(
+                    (i) => HomeModel.fromJson(i as Map<String, dynamic>),
+                  )
+                  .toList()
+            : List.empty(),
+      );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -69,14 +82,13 @@ class _RestClient implements RestClient {
     try {
       _value = BaseResponse<List<ResultResModel>>.fromJson(
         _result.data!,
-        (json) =>
-            json is List<dynamic>
-                ? json
-                    .map<ResultResModel>(
-                      (i) => ResultResModel.fromJson(i as Map<String, dynamic>),
-                    )
-                    .toList()
-                : List.empty(),
+        (json) => json is List<dynamic>
+            ? json
+                  .map<ResultResModel>(
+                    (i) => ResultResModel.fromJson(i as Map<String, dynamic>),
+                  )
+                  .toList()
+            : List.empty(),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
@@ -106,14 +118,13 @@ class _RestClient implements RestClient {
     try {
       _value = BaseResponse<List<LotteryModel>>.fromJson(
         _result.data!,
-        (json) =>
-            json is List<dynamic>
-                ? json
-                    .map<LotteryModel>(
-                      (i) => LotteryModel.fromJson(i as Map<String, dynamic>),
-                    )
-                    .toList()
-                : List.empty(),
+        (json) => json is List<dynamic>
+            ? json
+                  .map<LotteryModel>(
+                    (i) => LotteryModel.fromJson(i as Map<String, dynamic>),
+                  )
+                  .toList()
+            : List.empty(),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
@@ -145,14 +156,13 @@ class _RestClient implements RestClient {
     try {
       _value = BaseResponse<List<ChannelModel>>.fromJson(
         _result.data!,
-        (json) =>
-            json is List<dynamic>
-                ? json
-                    .map<ChannelModel>(
-                      (i) => ChannelModel.fromJson(i as Map<String, dynamic>),
-                    )
-                    .toList()
-                : List.empty(),
+        (json) => json is List<dynamic>
+            ? json
+                  .map<ChannelModel>(
+                    (i) => ChannelModel.fromJson(i as Map<String, dynamic>),
+                  )
+                  .toList()
+            : List.empty(),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
@@ -185,14 +195,13 @@ class _RestClient implements RestClient {
     try {
       _value = BaseResponse<List<ChannelModel>>.fromJson(
         _result.data!,
-        (json) =>
-            json is List<dynamic>
-                ? json
-                    .map<ChannelModel>(
-                      (i) => ChannelModel.fromJson(i as Map<String, dynamic>),
-                    )
-                    .toList()
-                : List.empty(),
+        (json) => json is List<dynamic>
+            ? json
+                  .map<ChannelModel>(
+                    (i) => ChannelModel.fromJson(i as Map<String, dynamic>),
+                  )
+                  .toList()
+            : List.empty(),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);

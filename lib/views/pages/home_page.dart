@@ -1,11 +1,16 @@
-import 'dart:math';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:l168/data/di/app_module.dart';
+import 'package:l168/data/model/home_model.dart';
 import 'package:l168/data/notifiers.dart';
 import 'package:l168/views/widgets/day_widget.dart';
+import 'package:l168/views/widgets/home_widget.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
+import '../../data/item/home_item.dart';
+import '../../data/item/play_type_item.dart';
+import '../../data/model/play_model.dart';
 import '../widgets/date_chooser_widget.dart';
 import 'package:intl/intl.dart';
 
@@ -23,15 +28,15 @@ class _HomePageState extends State<HomePage>
   late DateTime selectedDate;
   final _scrollController = ItemScrollController();
 
+  Future<void> _refresh() async {
+    await Future<void>.delayed(const Duration(seconds: 3));
+
+    /// When all needed is done change state.
+    //_controller.sink.add(SwipeRefreshState.hidden);
+  }
+
   // Generate a list of dummy items
-  final List<Map<String, dynamic>> _items = List.generate(
-    200,
-    (index) => {
-      "id": index,
-      "title": "Item $index",
-      "height": Random().nextInt(150) + 50.5,
-    },
-  );
+  final List<HomeItem> _items = [];
 
   @override
   void initState() {
@@ -121,40 +126,26 @@ class _HomePageState extends State<HomePage>
           ),
         ),
         Expanded(
-          child: MasonryGridView.count(
-            itemCount: _items.length,
-            padding: const EdgeInsets.symmetric(
-              vertical: 10,
-              horizontal: 5,
+          child: RefreshIndicator(
+            onRefresh: _refresh,
+            child: MasonryGridView.count(scrollDirection: Axis.vertical,
+            
+              itemCount: _items.length,
+              padding: const EdgeInsets.symmetric(
+                vertical: 10,
+                horizontal: 5,
+              ),
+              // the number of columns
+              crossAxisCount: 3,
+              // vertical gap between two items
+              mainAxisSpacing: 4,
+              // horizontal gap between two items
+              crossAxisSpacing: 4,
+              itemBuilder: (context, index) {
+                // display each item with a card
+                return HomeWidget(model: _items[index]);
+              },
             ),
-            // the number of columns
-            crossAxisCount: 3,
-            // vertical gap between two items
-            mainAxisSpacing: 4,
-            // horizontal gap between two items
-            crossAxisSpacing: 4,
-            itemBuilder: (context, index) {
-              // display each item with a card
-              return Card(
-                // Give each item a random background color
-                color: Color.fromARGB(
-                  Random().nextInt(256),
-                  Random().nextInt(256),
-                  Random().nextInt(256),
-                  Random().nextInt(256),
-                ),
-                key: ValueKey(_items[index]['id']),
-                child: SizedBox(
-                  height: _items[index]['height'],
-                  child: Center(
-                    child: Text(
-                      _items[index]['title'],
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ),
-              );
-            },
           ),
         ),
       ],
@@ -172,7 +163,35 @@ class _HomePageState extends State<HomePage>
   }
 
   void getPlaylist(String date) {
-    restClient.getPlaylist(1, 20, date);
+    restClient.getPlaylist(1, 20, date).then((value) {
+      for(HomeModel o in value.data??[]) {
+        _items.add(HomeItem(lnm: o.lnm, total: o.total.toStringAsFixed(0), pid: o.pid, created: DateFormat('hh:mm a').format(o.created), repay: o.repay, data: preparePlaylistNum(o.data)));
+      }
+      setState(() {
+        _items;
+      });
+    },);
+  }
+
+
+  List<PlayTypeItem> preparePlaylistNum(List<PlayModel> list) {
+    List<PlayTypeItem> groupList = [];
+    final linkedHashMap = <String, List<PlayModel>>{};
+    for(PlayModel o in list) {
+      final cnm = o.cnm;
+      if (!linkedHashMap.containsKey(cnm)) {
+        linkedHashMap[cnm!] = [];
+      }
+      linkedHashMap[cnm]?.add(o);
+    }
+
+    for (String name in linkedHashMap.keys) {
+      groupList.add(PlayTypeItem(type: 1, name: name, model: null));
+      for (PlayModel o in linkedHashMap[name]!) {
+        groupList.add(PlayTypeItem(type: 2, name: null, model: o));
+      }
+    }
+    return groupList;
   }
 
   @override

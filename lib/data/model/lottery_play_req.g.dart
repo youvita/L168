@@ -10,10 +10,9 @@ LotteryPlayReq _$LotteryPlayReqFromJson(Map<String, dynamic> json) =>
     LotteryPlayReq(
       lid: (json['lid'] as num).toInt(),
       total: (json['total'] as num).toDouble(),
-      data:
-          (json['data'] as List<dynamic>)
-              .map((e) => PlayModel.fromJson(e as Map<String, dynamic>))
-              .toList(),
+      data: (json['data'] as List<dynamic>)
+          .map((e) => PlayModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$LotteryPlayReqToJson(LotteryPlayReq instance) =>
