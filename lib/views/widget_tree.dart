@@ -89,7 +89,7 @@ class _WidgetTreeState extends State<WidgetTree> {
                             width: 70,
                             child: Image.asset('assets/images/button_normal.png'),
                           ),
-                          Icon(Icons.add, color: Colors.white, size: 30),
+                          Icon(Icons.add, color: Colors.blueAccent, size: 30),
                         ],
                       ),
                     ),

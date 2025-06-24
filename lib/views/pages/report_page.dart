@@ -149,7 +149,7 @@ class _ReportPageState extends State<ReportPage> with AutomaticKeepAliveClientMi
   }
 
   void getPlaylist(String date) {
-    restClient.getPlaylist(1, 20, date);
+    //restClient.getPlaylist(1, 20, date);
   }
 
 }

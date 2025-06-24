@@ -1,6 +1,4 @@
 
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:l168/data/item/home_item.dart';
 import 'package:l168/views/widgets/home_num_widget.dart';
@@ -27,7 +25,7 @@ class HomeWidget extends StatelessWidget {
             ),
             ListView.builder(
               padding: EdgeInsets.symmetric(vertical: 10, horizontal: 5),
-              scrollDirection: Axis.vertical,
+              physics: const NeverScrollableScrollPhysics(),
               itemCount: model.data.length,
               shrinkWrap: true,
               itemBuilder: (context, index) {
@@ -38,11 +36,11 @@ class HomeWidget extends StatelessWidget {
             Divider(color: Color(0xFFCCCCCC), height: 0.5),
             Text(
               model.total,
-              style: TextStyle(color: Colors.black),
+              style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12),
             ),
             Text(
               model.created,
-              style: TextStyle(color: Colors.black),
+              style: TextStyle(color: Color(0xFF838383), fontWeight: FontWeight.normal, fontSize: 10),
             ),
           ],
         ),

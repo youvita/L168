@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:l168/data/di/app_module.dart';
+import 'package:l168/data/model/agency_model.dart';
 import 'package:l168/data/model/home_model.dart';
 import 'package:l168/data/notifiers.dart';
 import 'package:l168/views/widgets/day_widget.dart';
@@ -27,6 +28,8 @@ class _HomePageState extends State<HomePage>
   late List<DateTime> dates;
   late DateTime selectedDate;
   final _scrollController = ItemScrollController();
+  final agencyItems = List<PopupMenuItem<AgencyModel>>.empty(growable: true);
+  AgencyModel? selectedAgency;
 
   Future<void> _refresh() async {
     await Future<void>.delayed(const Duration(seconds: 3));
@@ -45,6 +48,28 @@ class _HomePageState extends State<HomePage>
     selectedDate = DateUtils.dateOnly(today);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollController.jumpTo(index: selectedDate.day - 1);
+      getAgencies();
+      storage.getProfile().then((o) {
+        if (o != null) {
+          AgencyModel model = AgencyModel(o.uid,  o.name, o.phone, o.status);
+          final item = PopupMenuItem(
+            value: model,
+            child: Center(
+              child: Text(
+                model.name,
+                style: TextStyle(
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+          );
+          setState(() {
+            agencyItems.add(item);
+            selectedAgency = model;
+          });
+          getPlaylist(today);
+        }
+      },);
     });
     super.initState();
   }
@@ -79,8 +104,15 @@ class _HomePageState extends State<HomePage>
             Padding(
               padding: const EdgeInsets.all(10.0),
               child: GestureDetector(
-                onTap: () {},
-                child: Text('data'),
+                onTapDown: (TapDownDetails details) {
+                  _showPopupMenu(details.globalPosition);
+                },
+                child: Row(
+                  children: [
+                    Text(selectedAgency?.name??'Error'),
+                    Icon(Icons.arrow_drop_down_sharp)
+                  ],
+                ),
               ),
             ),
           ],
@@ -98,13 +130,12 @@ class _HomePageState extends State<HomePage>
                 shrinkWrap: true,
                 itemBuilder: (context, index) {
                   final date = dates[index];
-
                   return GestureDetector(
                     onTap: () {
                       setState(() {
                         selectedDate = date;
                       });
-                      getPlaylist(DateFormat('yyyy-MM-dd').format(date));
+                      getPlaylist(date);
                     },
                     child: Padding(
                       padding: const EdgeInsets.only(
@@ -162,8 +193,34 @@ class _HomePageState extends State<HomePage>
     return dates;
   }
 
-  void getPlaylist(String date) {
-    restClient.getPlaylist(1, 20, date).then((value) {
+  void getAgencies() {
+    restClient.getAgencies().then((value) {
+      for(AgencyModel o in value.data??[]) {
+        final item = PopupMenuItem(
+          value: o,
+          child: Center(
+            child: Text(
+              o.name,
+              style: TextStyle(
+                color: Colors.black87,
+              ),
+            ),
+          ),
+        );
+        agencyItems.add(item);
+      }
+      setState(() {
+        agencyItems;
+      });
+    },);
+  }
+
+  void getPlaylist(DateTime date) {
+    _getPlaylist(DateFormat('yyyy-MM-dd').format(date));
+  }
+
+  void _getPlaylist(String date) {
+    restClient.getPlaylist(1, 20, date, selectedAgency?.uid).then((value) {
       for(HomeModel o in value.data??[]) {
         _items.add(HomeItem(lnm: o.lnm, total: o.total.toStringAsFixed(0), pid: o.pid, created: DateFormat('hh:mm a').format(o.created), repay: o.repay, data: preparePlaylistNum(o.data)));
       }
@@ -196,4 +253,23 @@ class _HomePageState extends State<HomePage>
 
   @override
   bool get wantKeepAlive => true;
+
+  void _showPopupMenu(Offset offset) async {
+    double left = offset.dx;
+    double top = offset.dy;
+    await showMenu(
+      context: context,
+      position: RelativeRect.fromLTRB(left * 0.8, top * 1.5, left, 0),
+      items: agencyItems,
+      elevation: 8.0,
+    ).then((value) {
+      if (value != null) {
+        setState(() {
+          selectedAgency = value;
+        });
+        getPlaylist(selectedDate);
+      }
+    });
+  }
+
 }
