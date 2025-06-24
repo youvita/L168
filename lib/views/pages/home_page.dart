@@ -29,23 +29,19 @@ class _HomePageState extends State<HomePage>
   late DateTime selectedDate;
   final _scrollController = ItemScrollController();
   final agencyItems = List<PopupMenuItem<AgencyModel>>.empty(growable: true);
-  AgencyModel? selectedAgency;
-
-  Future<void> _refresh() async {
-    await Future<void>.delayed(const Duration(seconds: 3));
-
-    /// When all needed is done change state.
-    //_controller.sink.add(SwipeRefreshState.hidden);
-  }
-
   // Generate a list of dummy items
   final List<HomeItem> _items = [];
+  AgencyModel? selectedAgency;
+  final _scrollLoadMore = ScrollController();
+  int _currentPage = 1;
+  bool isLastPage = false;
 
   @override
   void initState() {
     today = DateTime.now();
     dates = _generateDates(today);
     selectedDate = DateUtils.dateOnly(today);
+    _scrollLoadMore.addListener(_loadMore);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollController.jumpTo(index: selectedDate.day - 1);
       getAgencies();
@@ -72,6 +68,12 @@ class _HomePageState extends State<HomePage>
       },);
     });
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _scrollLoadMore.dispose();
+    super.dispose();
   }
 
   @override
@@ -135,7 +137,7 @@ class _HomePageState extends State<HomePage>
                       setState(() {
                         selectedDate = date;
                       });
-                      getPlaylist(date);
+                      _reload();
                     },
                     child: Padding(
                       padding: const EdgeInsets.only(
@@ -160,7 +162,7 @@ class _HomePageState extends State<HomePage>
           child: RefreshIndicator(
             onRefresh: _refresh,
             child: MasonryGridView.count(scrollDirection: Axis.vertical,
-            
+              controller: _scrollLoadMore,
               itemCount: _items.length,
               padding: const EdgeInsets.symmetric(
                 vertical: 10,
@@ -215,12 +217,23 @@ class _HomePageState extends State<HomePage>
     },);
   }
 
+  void _reload() {
+    _currentPage = 1;
+    _items.clear();
+    getPlaylist(selectedDate);
+  }
+
+  Future<void> _refresh() async {
+    _reload();
+  }
+
   void getPlaylist(DateTime date) {
     _getPlaylist(DateFormat('yyyy-MM-dd').format(date));
   }
 
   void _getPlaylist(String date) {
-    restClient.getPlaylist(1, 20, date, selectedAgency?.uid).then((value) {
+    restClient.getPlaylist(_currentPage, 20, date, selectedAgency?.uid).then((value) {
+      isLastPage = (value.data?.length??0) < 20;
       for(HomeModel o in value.data??[]) {
         _items.add(HomeItem(lnm: o.lnm, total: o.total.toStringAsFixed(0), pid: o.pid, created: DateFormat('hh:mm a').format(o.created), repay: o.repay, data: preparePlaylistNum(o.data)));
       }
@@ -228,6 +241,13 @@ class _HomePageState extends State<HomePage>
         _items;
       });
     },);
+  }
+
+  void _loadMore() {
+    if (!isLastPage && _scrollLoadMore.position.pixels == _scrollLoadMore.position.maxScrollExtent) {
+      _currentPage++;
+      getPlaylist(selectedDate);
+    }
   }
 
 
@@ -267,7 +287,7 @@ class _HomePageState extends State<HomePage>
         setState(() {
           selectedAgency = value;
         });
-        getPlaylist(selectedDate);
+        _reload();
       }
     });
   }
