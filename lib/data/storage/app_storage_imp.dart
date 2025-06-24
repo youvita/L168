@@ -37,14 +37,14 @@ class AppStorageImp extends AppStorage {
 
   @override
   Future<ProfileModel?> getProfile() async {
-    String? json = await storage.read(key: AppKey.profile);
-    ProfileModel profile = jsonDecode(json?? '{}');
+    String? jsonString = await storage.read(key: AppKey.profile);
+    ProfileModel profile = ProfileModel.fromJson(jsonDecode(jsonString??'{}'));
     return profile;
   }
 
   @override
   void setProfile(ProfileModel profile) async {
-    await storage.write(key: AppKey.refreshToken, value: jsonEncode.call(profile));
+    await storage.write(key: AppKey.profile, value: jsonEncode.call(profile));
   }
 
 }
