@@ -36,11 +36,10 @@ class _SettingPageState extends State<SettingPage>
           child: GridView.count(
             primary: false,
             padding: const EdgeInsets.all(20),
-
             crossAxisCount: 3,
             children: [
               Card(
-                color: Color.fromARGB(100, 60, 195, 242),
+                color: Color.fromARGB(200, 47, 193, 132),
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: Column(
@@ -50,7 +49,7 @@ class _SettingPageState extends State<SettingPage>
                       Icon(Icons.text_format, color: Colors.white),
                       Text(
                         "ប៉ុស្តន៍",
-                        style: TextStyle(fontSize: 18, color: Colors.white),
+                        style: _getTextStyle(),
                       ),
                     ],
                   ),
@@ -63,7 +62,7 @@ class _SettingPageState extends State<SettingPage>
                 );
               },
                 child: Card(
-                  color: Color.fromARGB(100, 60, 195, 242),
+                  color: Color.fromARGB(178, 60, 195, 242),
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Column(
@@ -73,7 +72,7 @@ class _SettingPageState extends State<SettingPage>
                         Icon(Icons.print, color: Colors.white),
                         Text(
                           "ម៉ាសុីនព្រីន",
-                          style: TextStyle(fontSize: 18, color: Colors.white),
+                          style: _getTextStyle(),
                         ),
                       ],
                     ),
@@ -81,7 +80,7 @@ class _SettingPageState extends State<SettingPage>
                 ),
               ),
               Card(
-                color: Color.fromARGB(100, 60, 195, 242),
+                color: Color.fromARGB(100, 244, 161, 231),
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: Column(
@@ -91,14 +90,14 @@ class _SettingPageState extends State<SettingPage>
                       Icon(Icons.punch_clock, color: Colors.white),
                       Text(
                         "ម៉ោងបិទ",
-                        style: TextStyle(fontSize: 18, color: Colors.white),
+                        style: _getTextStyle(),
                       ),
                     ],
                   ),
                 ),
               ),
               Card(
-                color: Color.fromARGB(100, 60, 195, 242),
+                color: Color.fromARGB(189, 255, 128, 55),
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: Column(
@@ -108,7 +107,7 @@ class _SettingPageState extends State<SettingPage>
                       Icon(Icons.person_3, color: Colors.white),
                       Text(
                         "ភ្នាក់ងារ",
-                        style: TextStyle(fontSize: 18, color: Colors.white),
+                        style: _getTextStyle(),
                       ),
                     ],
                   ),
@@ -175,4 +174,8 @@ class _SettingPageState extends State<SettingPage>
 
   @override
   bool get wantKeepAlive => true;
+
+  TextStyle _getTextStyle() {
+    return TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.w500);
+  }
 }
