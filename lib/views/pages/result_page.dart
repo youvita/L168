@@ -25,6 +25,13 @@ class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMi
   late DateTime selectedDate;
   final _scrollController = ItemScrollController();
 
+  final _colorList = [
+    Color.fromARGB(231, 0, 182, 248),
+    Color.fromARGB(255, 207, 81, 3),
+    Color.fromARGB(200, 193, 47, 130),
+    Color.fromARGB(226, 7, 163, 19)
+  ];
+
   @override
   void initState() {
     today = DateTime.now();
@@ -151,6 +158,7 @@ class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMi
                 name: obj.cnm,
                 digit2: obj.digit2,
                 digit3: obj.digit3,
+                color: _colorList[obj.cid%4],
               ),
             ),
           );
@@ -163,6 +171,7 @@ class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMi
                 name: obj.cnm,
                 digit2: obj.digit2,
                 digit3: obj.digit3,
+                color: _colorList[obj.cid%4],
               ),
             ),
           );
@@ -178,6 +187,7 @@ class _ResultPageState extends State<ResultPage> with AutomaticKeepAliveClientMi
               name: obj.cnm,
               digit2: obj.digit2,
               digit3: obj.digit3,
+              color: _colorList[obj.cid%4],
             ),
           ),
         );

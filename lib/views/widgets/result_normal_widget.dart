@@ -6,12 +6,13 @@ class ResultNormalWidget extends StatelessWidget {
   final String name;
   final String? digit2;
   final String? digit3;
-
+  final Color? color;
   const ResultNormalWidget({
     super.key,
     required this.name,
     required this.digit2,
     required this.digit3,
+    this.color,
   });
 
   @override
@@ -22,7 +23,7 @@ class ResultNormalWidget extends StatelessWidget {
         children: [
           Container(
             width: double.infinity,
-            color: Colors.green,
+            color: color,
             alignment: Alignment.center,
             child: Text(
               name,
@@ -53,4 +54,5 @@ class ResultNormalWidget extends StatelessWidget {
       ),
     );
   }
+
 }
