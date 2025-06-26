@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 
 import '../model/channel_model.dart';
 import '../model/lottery_play_req.dart';
+import '../model/lottery_play_res.dart';
 import '../model/result_res_model.dart';
 import '../network/base_response.dart';
 
@@ -37,7 +38,7 @@ abstract class RestClient {
   );
 
   @POST("lottery-play")
-  Future<BaseResponse<List<ChannelModel>>> lotteryPlay(
+  Future<BaseResponse<LotteryPlayRes>> lotteryPlay(
     @Body() LotteryPlayReq body,
   );
 

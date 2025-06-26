@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:l168/data/di/app_module.dart';
 import 'package:l168/data/model/agency_model.dart';
+import 'package:l168/data/model/home.dart';
 import 'package:l168/data/model/home_model.dart';
 import 'package:l168/data/notifiers.dart';
 import 'package:l168/views/widgets/day_widget.dart';
 import 'package:l168/views/widgets/home_widget.dart';
+import 'package:provider/provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import '../../data/item/home_item.dart';
 import '../../data/item/play_type_item.dart';
@@ -16,6 +18,7 @@ import '../widgets/date_chooser_widget.dart';
 import 'package:intl/intl.dart';
 
 class HomePage extends StatefulWidget {
+
   const HomePage({super.key});
 
   @override
@@ -30,7 +33,6 @@ class _HomePageState extends State<HomePage>
   final _scrollController = ItemScrollController();
   final agencyItems = List<PopupMenuItem<AgencyModel>>.empty(growable: true);
   // Generate a list of dummy items
-  final List<HomeItem> _items = [];
   AgencyModel? selectedAgency;
   final _scrollLoadMore = ScrollController();
   int _currentPage = 1;
@@ -161,23 +163,28 @@ class _HomePageState extends State<HomePage>
         Expanded(
           child: RefreshIndicator(
             onRefresh: _refresh,
-            child: MasonryGridView.count(scrollDirection: Axis.vertical,
-              controller: _scrollLoadMore,
-              itemCount: _items.length,
-              padding: const EdgeInsets.symmetric(
-                vertical: 10,
-                horizontal: 5,
-              ),
-              // the number of columns
-              crossAxisCount: 3,
-              // vertical gap between two items
-              mainAxisSpacing: 4,
-              // horizontal gap between two items
-              crossAxisSpacing: 4,
-              itemBuilder: (context, index) {
-                // display each item with a card
-                return HomeWidget(model: _items[index]);
-              },
+            child: Consumer<HomeNotifier>(
+              builder: (BuildContext context, HomeNotifier value, Widget? child) =>
+                  MasonryGridView.count(scrollDirection: Axis.vertical,
+                    controller: _scrollLoadMore,
+                    itemCount: value.items.length,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 5,
+                    ),
+                    // the number of columns
+                    crossAxisCount: 3,
+                    // vertical gap between two items
+                    mainAxisSpacing: 4,
+                    // horizontal gap between two items
+                    crossAxisSpacing: 4,
+                    itemBuilder: (context, index) {
+                      // display each item with a card
+                      return HomeWidget(model: value.items[index]);
+                    },
+                  )
+              ,
+
             ),
           ),
         ),
@@ -219,7 +226,7 @@ class _HomePageState extends State<HomePage>
 
   void _reload() {
     _currentPage = 1;
-    _items.clear();
+    Provider.of<HomeNotifier>(context, listen: false).removeAll();
     getPlaylist(selectedDate);
   }
 
@@ -234,12 +241,7 @@ class _HomePageState extends State<HomePage>
   void _getPlaylist(String date) {
     restClient.getPlaylist(_currentPage, 20, date, selectedAgency?.uid).then((value) {
       isLastPage = (value.data?.length??0) < 20;
-      for(HomeModel o in value.data??[]) {
-        _items.add(HomeItem(lnm: o.lnm, total: o.total.toStringAsFixed(0), pid: o.pid, created: DateFormat('hh:mm a').format(o.created), repay: o.repay, data: preparePlaylistNum(o.data)));
-      }
-      setState(() {
-        _items;
-      });
+      Provider.of<HomeNotifier>(context, listen: false).adds(value.data??[]);
     },);
   }
 

@@ -1,5 +1,4 @@
 import 'dart:collection';
-import 'dart:math';
 
 import 'package:bluetooth_print_plus/bluetooth_print_plus.dart' hide Alignment;
 import 'package:flutter/material.dart';
@@ -10,23 +9,25 @@ import 'package:l168/data/core/toast_util.dart';
 import 'package:l168/data/di/app_module.dart';
 import 'package:l168/data/item/play_type_item.dart';
 import 'package:l168/data/model/channel_model.dart';
+import 'package:l168/data/model/home_model.dart';
 import 'package:l168/data/model/lottery_model.dart';
 import 'package:l168/views/widget_tree.dart';
 import 'package:l168/views/widgets/channel_widget.dart';
 import 'package:l168/views/widgets/icon_button_widget.dart';
 import 'package:l168/views/widgets/play_board_paper_widget.dart';
 import 'package:l168/views/widgets/text_button_widget.dart';
+import 'package:provider/provider.dart';
 import 'package:widgets_to_image/widgets_to_image.dart';
 import '../../custom_icons_icons.dart';
+import '../../data/model/home.dart';
 import '../../data/model/lottery_play_req.dart';
 import '../../data/model/play_model.dart';
 import '../../data/printer/command_tool.dart';
 import '../widgets/play_board_widget.dart';
 import '../widgets/text_field_widget.dart';
-import 'bluetooth_page.dart';
 
 class PlayPage extends StatefulWidget {
-  final void Function(int) onDataChanged;
+  final void Function() onDataChanged;
   const PlayPage({super.key, required this.onDataChanged});
 
   @override
@@ -50,16 +51,6 @@ class _PlayPageState extends State<PlayPage> {
   final _focusAmt2 = FocusNode();
 
   late var isIterate = false;
-
-  // Generate a list of dummy items
-  final List<Map<String, dynamic>> _items = List.generate(
-    200,
-    (index) => {
-      "id": index,
-      "title": "Item $index",
-      "height": Random().nextInt(150) + 50.5,
-    },
-  );
 
   @override
   void initState() {
@@ -129,10 +120,19 @@ class _PlayPageState extends State<PlayPage> {
           total: total,
           data: listPlayModel,
         );
-        //vm.play(vm.lotteryPlayReq!!)
         restClient.lotteryPlay(req).then((value) {
+          Provider.of<HomeNotifier>(context, listen: false).add(
+            HomeModel(
+              lnm: selectedLottery!.lnm,
+              total: total,
+              pid: value.data!.pid,
+              created: value.data!.date,
+              repay: false,
+              data: listPlayModel,
+            ),
+          );
 
-        },);
+        });
       } else {
         toast("សូមបញ្ចូលទិន្នន័យ");
       }
@@ -169,188 +169,224 @@ class _PlayPageState extends State<PlayPage> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        PlayBoardPaperWidget(controller: controller, groupList: groupList, total: total),
+        PlayBoardPaperWidget(
+          controller: controller,
+          groupList: groupList,
+          total: total,
+        ),
         Column(
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 10, right: 10, bottom: 8.0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                IconButton(
-                  onPressed: () {
-                    widget.onDataChanged(0);
-                  },
-                  style: FilledButton.styleFrom(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  icon: Icon(color: appColor, CustomIcons.home),
-                ),
-                Expanded(
-                  child: GestureDetector(
-                    onTapDown: (TapDownDetails details) {
-                      _showPopupMenu(details.globalPosition);
-                    },
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          selectedLottery != null
-                              ? selectedLottery!.lnm
-                              : 'រាត្រីសួស្ដី',
-                          style: TextStyle(
-                            fontSize: 25,
-                            fontWeight: FontWeight.w500,
-                            color: appColor,
-                          ),
-                        ),
-                        SizedBox(width: 5),
-                        Icon(CustomIcons.down_circle, size: 18, color: appColor),
-                      ],
-                    ),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {
-                    /*Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => BluetoothPage()));*/
-      _print();
-                    //saveAndPrint();
-                  },
-                  style: FilledButton.styleFrom(
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  icon: Icon(color: appColor, CustomIcons.printer),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(
-                left: 3,
-                right: 3,
-                top: 0,
-                bottom: 0,
-              ),
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 10, right: 10, bottom: 8.0),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  IconButton(
+                    onPressed: () {
+                      widget.onDataChanged();
+                    },
+                    style: FilledButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: Icon(color: appColor, CustomIcons.home),
+                  ),
                   Expanded(
-                    child: Container(
-                      height: double.infinity,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: Color(0xFFFFAB00),
-                          style: BorderStyle.solid,
-                          width: 1.0,
-                        ),
-                        color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-
-                      child: Column(
-                        mainAxisSize: MainAxisSize.max,
+                    child: GestureDetector(
+                      onTapDown: (TapDownDetails details) {
+                        _showPopupMenu(details.globalPosition);
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Expanded(
-                            child: ListView.builder(
-                              padding: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-                              scrollDirection: Axis.vertical,
-                              itemCount: groupList.length,
-                              shrinkWrap: true,
-                              itemBuilder: (context, index) {
-                                final item = groupList[index];
-                                return PlayBoardWidget(model: item);
-                              },
+                          Text(
+                            selectedLottery != null
+                                ? selectedLottery!.lnm
+                                : 'រាត្រីសួស្ដី',
+                            style: TextStyle(
+                              fontSize: 25,
+                              fontWeight: FontWeight.w500,
+                              color: appColor,
                             ),
                           ),
-                          Divider(color: Color(0xFFFFAB00), height: 1),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            child: Row(
-                              spacing: 10,
-                              children: [
-                                Text('សរុប:', style: TextStyle(fontSize: 20)),
-                                Text(
-                                  total.toStringAsFixed(0),
-                                  style: TextStyle(fontSize: 20),
-                                ),
-                              ],
-                            ),
+                          SizedBox(width: 5),
+                          Icon(
+                            CustomIcons.down_circle,
+                            size: 18,
+                            color: appColor,
                           ),
                         ],
                       ),
                     ),
                   ),
-                  SizedBox(width: 2),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.max,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
+                  IconButton(
+                    onPressed: () {
+                      /*Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => BluetoothPage()));*/
+                      _print();
+                      saveAndPrint();
+                    },
+                    style: FilledButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: Icon(color: appColor, CustomIcons.printer),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  left: 3,
+                  right: 3,
+                  top: 0,
+                  bottom: 0,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        height: double.infinity,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: Color(0xFFFFAB00),
+                            style: BorderStyle.solid,
+                            width: 1.0,
+                          ),
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+
+                        child: Column(
+                          mainAxisSize: MainAxisSize.max,
+                          children: [
+                            Expanded(
+                              child: ListView.builder(
+                                padding: EdgeInsets.symmetric(
+                                  vertical: 10,
+                                  horizontal: 20,
+                                ),
+                                scrollDirection: Axis.vertical,
+                                itemCount: groupList.length,
+                                shrinkWrap: true,
+                                itemBuilder: (context, index) {
+                                  final item = groupList[index];
+                                  return PlayBoardWidget(model: item);
+                                },
+                              ),
+                            ),
+                            Divider(color: Color(0xFFFFAB00), height: 1),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              child: Row(
+                                spacing: 10,
                                 children: [
-                                  Expanded(
-                                    child: TextButton(
-                                      onPressed: () {
-                                        showModalBottomSheet<void>(
-                                          context: context,
-                                          builder: (BuildContext context) {
-                                            return Container(
-                                              height:
-                                                  MediaQuery.of(
-                                                    context,
-                                                  ).size.height,
-                                              color: Colors.white,
-                                              child: Center(
-                                                child: GridView.count(
-                                                  primary: false,
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        vertical: 20,
-                                                        horizontal: 10,
-                                                      ),
-                                                  childAspectRatio: (3 / 1),
-                                                  crossAxisSpacing: 10,
-                                                  mainAxisSpacing: 10,
-                                                  crossAxisCount: 3,
-                                                  children:
-                                                      channelsInfo[selectedLottery!
-                                                              .lid]!
-                                                          .map((obj) {
-                                                            var w = ChannelWidget(
-                                                              model: obj,
-                                                              onPressed: () {
-                                                                setState(() {
-                                                                  selectedChannel =
-                                                                      obj;
-                                                                });
-                                                                Navigator.pop(
-                                                                  context,
-                                                                );
-                                                              },
-                                                            );
-                                                            return w;
-                                                          })
-                                                          .toList(),
+                                  Text('សរុប:', style: TextStyle(fontSize: 20)),
+                                  Text(
+                                    total.toStringAsFixed(0),
+                                    style: TextStyle(fontSize: 20),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 2),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.max,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Expanded(
+                                      child: TextButton(
+                                        onPressed: () {
+                                          showModalBottomSheet<void>(
+                                            context: context,
+                                            builder: (BuildContext context) {
+                                              return Container(
+                                                height: MediaQuery.of(
+                                                  context,
+                                                ).size.height,
+                                                color: Colors.white,
+                                                child: Center(
+                                                  child: GridView.count(
+                                                    primary: false,
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          vertical: 20,
+                                                          horizontal: 10,
+                                                        ),
+                                                    childAspectRatio: (3 / 1),
+                                                    crossAxisSpacing: 10,
+                                                    mainAxisSpacing: 10,
+                                                    crossAxisCount: 3,
+                                                    children:
+                                                        channelsInfo[selectedLottery!
+                                                                .lid]!
+                                                            .map((obj) {
+                                                              var w = ChannelWidget(
+                                                                model: obj,
+                                                                onPressed: () {
+                                                                  setState(() {
+                                                                    selectedChannel =
+                                                                        obj;
+                                                                  });
+                                                                  Navigator.pop(
+                                                                    context,
+                                                                  );
+                                                                },
+                                                              );
+                                                              return w;
+                                                            })
+                                                            .toList(),
+                                                  ),
                                                 ),
-                                              ),
-                                            );
-                                          },
-                                        );
-                                      },
+                                              );
+                                            },
+                                          );
+                                        },
+                                        style: TextButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              5,
+                                            ), // <-- Radius
+                                          ),
+                                          backgroundColor: buttonColor,
+                                        ),
+                                        child: Text(
+                                          selectedChannel != null
+                                              ? selectedChannel!.cnm
+                                              : '',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 2),
+                                    TextButton(
+                                      onPressed: () {},
                                       style: TextButton.styleFrom(
                                         padding: EdgeInsets.zero,
                                         tapTargetSize:
@@ -360,12 +396,11 @@ class _PlayPageState extends State<PlayPage> {
                                             5,
                                           ), // <-- Radius
                                         ),
-                                        backgroundColor: buttonColor,
+                                        elevation: 0,
+                                        backgroundColor: Color(0xFFFFAB00),
                                       ),
                                       child: Text(
-                                        selectedChannel != null
-                                            ? selectedChannel!.cnm
-                                            : '',
+                                        'រៀល',
                                         style: TextStyle(
                                           color: Colors.white,
                                           fontSize: 20,
@@ -373,322 +408,297 @@ class _PlayPageState extends State<PlayPage> {
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  SizedBox(width: 2),
-                                  TextButton(
-                                    onPressed: () {},
-                                    style: TextButton.styleFrom(
-                                      padding: EdgeInsets.zero,
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          5,
-                                        ), // <-- Radius
-                                      ),
-                                      elevation: 0,
-                                      backgroundColor: Color(0xFFFFAB00),
-                                    ),
-                                    child: Text(
-                                      'រៀល',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: 5),
-                              Row(
-                                children: [
-                                  TextFieldWidget(
-                                    controller: controllerNum1,
-                                    focusNode: _focusNum1,
-                                  ),
-                                  SizedBox(width: 2),
-                                  TextFieldWidget(
-                                    controller: controllerAmt,
-                                    focusNode: _focusAmt1,
-                                  ),
-                                ],
-                              ),
-                              Visibility(
-                                visible: isIterate,
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(5),
-                                        child: Icon(
-                                          color: Colors.black,
-                                          CustomIcons.fa_long_arrow_down_thin,
-                                        ),
-                                      ),
-                                    ),
-                                    Expanded(child: Text('')),
                                   ],
                                 ),
-                              ),
-                              Visibility(
-                                visible: isIterate,
-                                child: Row(
+                                SizedBox(height: 5),
+                                Row(
                                   children: [
                                     TextFieldWidget(
-                                      controller: controllerNum2,
-                                      focusNode: _focusNum2,
+                                      controller: controllerNum1,
+                                      focusNode: _focusNum1,
                                     ),
                                     SizedBox(width: 2),
                                     TextFieldWidget(
                                       controller: controllerAmt,
-                                      focusNode: _focusAmt2,
+                                      focusNode: _focusAmt1,
                                     ),
                                   ],
                                 ),
+                                Visibility(
+                                  visible: isIterate,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(5),
+                                          child: Icon(
+                                            color: Colors.black,
+                                            CustomIcons.fa_long_arrow_down_thin,
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(child: Text('')),
+                                    ],
+                                  ),
+                                ),
+                                Visibility(
+                                  visible: isIterate,
+                                  child: Row(
+                                    children: [
+                                      TextFieldWidget(
+                                        controller: controllerNum2,
+                                        focusNode: _focusNum2,
+                                      ),
+                                      SizedBox(width: 2),
+                                      TextFieldWidget(
+                                        controller: controllerAmt,
+                                        focusNode: _focusAmt2,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          StaggeredGrid.count(
+                            axisDirection: AxisDirection.down,
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 2,
+                            crossAxisSpacing: 2,
+                            children: [
+                              const StaggeredGridTile.count(
+                                crossAxisCellCount: 1,
+                                mainAxisCellCount: 1,
+                                child: TextButtonWidget(text: '<<<'),
+                              ),
+                              StaggeredGridTile.count(
+                                crossAxisCellCount: 1,
+                                mainAxisCellCount: 1,
+                                child: IconButtonWidget(
+                                  icon: CustomIcons.fa_long_arrow_left,
+                                  onPressed: () {},
+                                ),
+                              ),
+                              StaggeredGridTile.count(
+                                crossAxisCellCount: 1,
+                                mainAxisCellCount: 1,
+                                child: IconButtonWidget(
+                                  icon: CustomIcons.fa_long_arrow_right,
+                                  onPressed: () {},
+                                ),
+                              ),
+                              StaggeredGridTile.count(
+                                crossAxisCellCount: 1,
+                                mainAxisCellCount: 1,
+                                child: IconButtonWidget(
+                                  icon: CustomIcons.fa_long_arrow_up,
+                                  onPressed: () {},
+                                ),
+                              ),
+                              StaggeredGridTile.count(
+                                crossAxisCellCount: 1,
+                                mainAxisCellCount: 1,
+                                child: IconButtonWidget(
+                                  icon: CustomIcons.fa_long_arrow_down,
+                                  onPressed: () {
+                                    iterate();
+                                  },
+                                ),
+                              ),
+                              const StaggeredGridTile.count(
+                                crossAxisCellCount: 1,
+                                mainAxisCellCount: 1,
+                                child: TextButtonWidget(text: '>'),
                               ),
                             ],
                           ),
-                        ),
-                        StaggeredGrid.count(
-                          axisDirection: AxisDirection.down,
-                          crossAxisCount: 3,
-                          mainAxisSpacing: 2,
-                          crossAxisSpacing: 2,
-                          children: [
-                            const StaggeredGridTile.count(
-                              crossAxisCellCount: 1,
-                              mainAxisCellCount: 1,
-                              child: TextButtonWidget(text: '<<<'),
-                            ),
-                            StaggeredGridTile.count(
-                              crossAxisCellCount: 1,
-                              mainAxisCellCount: 1,
-                              child: IconButtonWidget(
-                                icon: CustomIcons.fa_long_arrow_left,
-                                onPressed: () {},
-                              ),
-                            ),
-                            StaggeredGridTile.count(
-                              crossAxisCellCount: 1,
-                              mainAxisCellCount: 1,
-                              child: IconButtonWidget(
-                                icon: CustomIcons.fa_long_arrow_right,
-                                onPressed: () {},
-                              ),
-                            ),
-                            StaggeredGridTile.count(
-                              crossAxisCellCount: 1,
-                              mainAxisCellCount: 1,
-                              child: IconButtonWidget(
-                                icon: CustomIcons.fa_long_arrow_up,
-                                onPressed: () {},
-                              ),
-                            ),
-                            StaggeredGridTile.count(
-                              crossAxisCellCount: 1,
-                              mainAxisCellCount: 1,
-                              child: IconButtonWidget(
-                                icon: CustomIcons.fa_long_arrow_down,
-                                onPressed: () {
-                                  iterate();
-                                },
-                              ),
-                            ),
-                            const StaggeredGridTile.count(
-                              crossAxisCellCount: 1,
-                              mainAxisCellCount: 1,
-                              child: TextButtonWidget(text: '>'),
-                            ),
-                          ],
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(3),
+              child: StaggeredGrid.count(
+                axisDirection: AxisDirection.down,
+                crossAxisCount: 5,
+                mainAxisSpacing: 2,
+                crossAxisSpacing: 2,
+                children: [
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: IconButtonWidget(
+                      icon: CustomIcons.backspace_fill_up,
+                      onPressed: () {},
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: TextButtonWidget(
+                      text: '7',
+                      onPressed: () {
+                        insertNum('7');
+                      },
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: TextButtonWidget(
+                      text: '8',
+                      onPressed: () {
+                        insertNum('8');
+                      },
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: TextButtonWidget(
+                      text: '9',
+                      onPressed: () {
+                        insertNum('9');
+                      },
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: IconButtonWidget(
+                      icon: CustomIcons.x_lg,
+                      onPressed: () {
+                        permutations1();
+                      },
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: IconButtonWidget(
+                      icon: CustomIcons.backspace_fill,
+                      onPressed: () {},
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: TextButtonWidget(
+                      text: '4',
+                      onPressed: () {
+                        insertNum('4');
+                      },
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: TextButtonWidget(
+                      text: '5',
+                      onPressed: () {
+                        insertNum('5');
+                      },
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: TextButtonWidget(
+                      text: '6',
+                      onPressed: () {
+                        insertNum('6');
+                      },
+                    ),
+                  ),
+                  const StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1.5,
+                    child: TextButtonWidget(text: '+'),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: IconButtonWidget(
+                      icon: CustomIcons.backspace,
+                      onPressed: () {
+                        deleteText();
+                      },
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: TextButtonWidget(
+                      text: '1',
+                      onPressed: () {
+                        insertNum('1');
+                      },
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: TextButtonWidget(
+                      text: '2',
+                      onPressed: () {
+                        insertNum('2');
+                      },
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: TextButtonWidget(
+                      text: '3',
+                      onPressed: () {
+                        insertNum('3');
+                      },
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1.5,
+                    child: IconButtonWidget(
+                      icon: CustomIcons.ic_return,
+                      onPressed: () {
+                        enterPressed();
+                      },
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: TextButtonWidget(
+                      text: 'វគ្គថ្មី',
+                      onPressed: () {
+                        newPlayBoard();
+                      },
+                    ),
+                  ),
+                  StaggeredGridTile.count(
+                    crossAxisCellCount: 2,
+                    mainAxisCellCount: 1,
+                    child: TextButtonWidget(
+                      text: '0',
+                      onPressed: () {
+                        insertNum('0');
+                      },
+                    ),
+                  ),
+                  const StaggeredGridTile.count(
+                    crossAxisCellCount: 1,
+                    mainAxisCellCount: 1,
+                    child: TextButtonWidget(text: '.'),
                   ),
                 ],
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(3),
-            child: StaggeredGrid.count(
-              axisDirection: AxisDirection.down,
-              crossAxisCount: 5,
-              mainAxisSpacing: 2,
-              crossAxisSpacing: 2,
-              children: [
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: IconButtonWidget(
-                    icon: CustomIcons.backspace_fill_up,
-                    onPressed: () {},
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: TextButtonWidget(
-                    text: '7',
-                    onPressed: () {
-                      insertNum('7');
-                    },
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: TextButtonWidget(
-                    text: '8',
-                    onPressed: () {
-                      insertNum('8');
-                    },
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: TextButtonWidget(
-                    text: '9',
-                    onPressed: () {
-                      insertNum('9');
-                    },
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: IconButtonWidget(
-                    icon: CustomIcons.x_lg,
-                    onPressed: () {
-                      permutations1();
-                    },
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: IconButtonWidget(
-                    icon: CustomIcons.backspace_fill,
-                    onPressed: () {},
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: TextButtonWidget(
-                    text: '4',
-                    onPressed: () {
-                      insertNum('4');
-                    },
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: TextButtonWidget(
-                    text: '5',
-                    onPressed: () {
-                      insertNum('5');
-                    },
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: TextButtonWidget(
-                    text: '6',
-                    onPressed: () {
-                      insertNum('6');
-                    },
-                  ),
-                ),
-                const StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1.5,
-                  child: TextButtonWidget(text: '+'),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: IconButtonWidget(
-                    icon: CustomIcons.backspace,
-                    onPressed: () {
-                      deleteText();
-                    },
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: TextButtonWidget(
-                    text: '1',
-                    onPressed: () {
-                      insertNum('1');
-                    },
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: TextButtonWidget(
-                    text: '2',
-                    onPressed: () {
-                      insertNum('2');
-                    },
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: TextButtonWidget(
-                    text: '3',
-                    onPressed: () {
-                      insertNum('3');
-                    },
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1.5,
-                  child: IconButtonWidget(
-                    icon: CustomIcons.ic_return,
-                    onPressed: () {
-                      enterPressed();
-                    },
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: TextButtonWidget(
-                    text: 'វគ្គថ្មី',
-                    onPressed: () {
-                      newPlayBoard();
-                    },
-                  ),
-                ),
-                StaggeredGridTile.count(
-                  crossAxisCellCount: 2,
-                  mainAxisCellCount: 1,
-                  child: TextButtonWidget(
-                    text: '0',
-                    onPressed: () {
-                      insertNum('0');
-                    },
-                  ),
-                ),
-                const StaggeredGridTile.count(
-                  crossAxisCellCount: 1,
-                  mainAxisCellCount: 1,
-                  child: TextButtonWidget(text: '.'),
-                ),
-              ],
-            ),
-          ),
-        ],
-      )
-    ],
+          ],
+        ),
+      ],
     );
   }
 
@@ -860,10 +870,9 @@ class _PlayPageState extends State<PlayPage> {
 
         quantity = range.length;
         for (int i = 1; i < range.length; i++) {
-          detail +=
-              (i == 0)
-                  ? range[i].toString().padLeft(3, '0')
-                  : ",${range[i].toString().padLeft(3, '0')}";
+          detail += (i == 0)
+              ? range[i].toString().padLeft(3, '0')
+              : ",${range[i].toString().padLeft(3, '0')}";
         }
       }
     }

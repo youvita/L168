@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:l168/data/model/home.dart';
 import 'package:l168/views/pages/user/login_page.dart';
 import 'package:l168/views/widget_tree.dart';
+import 'package:provider/provider.dart';
 
 import 'data/di/app_module.dart';
 
@@ -30,7 +32,11 @@ void main() {
   initializeDateFormatting('km_KH', null).then((_) => {
     storage.getAccessToken().then((value) {
       final isAuthenticated = value != null;
-      runApp(MyApp(initialRoute: isAuthenticated? '/home':'/login'));
+      runApp(
+          ChangeNotifierProvider(
+            create: (context) => HomeNotifier(),
+            child: MyApp(initialRoute: isAuthenticated? '/home':'/login')),
+          );
     },)
   });
   //runApp(const MyApp());

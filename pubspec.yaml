@@ -63,6 +63,8 @@ dependencies:
   bluetooth_print_plus: ^2.4.6
   # Widget to image
   widgets_to_image: 1.0.0
+  # Provider
+  provider: ^6.0.2
 
 dev_dependencies:
   flutter_test:

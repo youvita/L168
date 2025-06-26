@@ -16,4 +16,6 @@ class LotteryPlayRes {
 
   Map<String, dynamic> toJson() => _$LotteryPlayResToJson(this);
 
+  factory LotteryPlayRes.fromJson(Map<String, dynamic> json) => _$LotteryPlayResFromJson(json);
+
 }

@@ -28,7 +28,9 @@ class _WidgetTreeState extends State<WidgetTree> {
 
   @override
   void initState() {
-    pages.add(PlayPage(onDataChanged: onTab,));
+    pages.add(PlayPage(onDataChanged: () {
+      onTab(0);
+    },));
     super.initState();
   }
 

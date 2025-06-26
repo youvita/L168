@@ -175,15 +175,13 @@ class _RestClient implements RestClient {
   }
 
   @override
-  Future<BaseResponse<List<ChannelModel>>> lotteryPlay(
-    LotteryPlayReq body,
-  ) async {
+  Future<BaseResponse<LotteryPlayRes>> lotteryPlay(LotteryPlayReq body) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<BaseResponse<List<ChannelModel>>>(
+    final _options = _setStreamType<BaseResponse<LotteryPlayRes>>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -194,17 +192,11 @@ class _RestClient implements RestClient {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late BaseResponse<List<ChannelModel>> _value;
+    late BaseResponse<LotteryPlayRes> _value;
     try {
-      _value = BaseResponse<List<ChannelModel>>.fromJson(
+      _value = BaseResponse<LotteryPlayRes>.fromJson(
         _result.data!,
-        (json) => json is List<dynamic>
-            ? json
-                  .map<ChannelModel>(
-                    (i) => ChannelModel.fromJson(i as Map<String, dynamic>),
-                  )
-                  .toList()
-            : List.empty(),
+        (json) => LotteryPlayRes.fromJson(json as Map<String, dynamic>),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
