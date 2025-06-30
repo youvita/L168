@@ -1,6 +1,7 @@
 import 'package:l168/data/model/agency_model.dart';
 import 'package:l168/data/model/home_model.dart';
 import 'package:l168/data/model/lottery_model.dart';
+import 'package:l168/data/model/report_model.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:dio/dio.dart';
 
@@ -46,5 +47,12 @@ abstract class RestClient {
 
   @POST('update-result')
   Future<BaseResponse<int>> updateResult(@Body() ResultModel body);
+
+  @GET('admin-report')
+  Future<BaseResponse<ReportModel>> getReport(
+      @Query('year') int year,
+      @Query('month') int month,
+      @Query('day') int day,
+      );
 
 }
