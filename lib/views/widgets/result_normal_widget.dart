@@ -7,17 +7,20 @@ class ResultNormalWidget extends StatelessWidget {
   final String? digit2;
   final String? digit3;
   final Color? color;
+  final bool isMulti;
   const ResultNormalWidget({
     super.key,
     required this.name,
     required this.digit2,
     required this.digit3,
-    this.color,
+    required this.color,
+    required this.isMulti,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Card(clipBehavior: Clip.hardEdge,
+    return Card(
+      clipBehavior: Clip.hardEdge,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -35,7 +38,7 @@ class ResultNormalWidget extends StatelessWidget {
             ),
           ),
           Text(
-            (digit2 == null) ? '**' : digit2!.replaceAll(',', '   |   '),
+            (digit2 == null) ? !isMulti? '**':'**  |  **  |  ** |  **' : digit2!.replaceAll(',', '   |   '),
             style: TextStyle(
               fontSize: 18,
               color: Color(0xFF4d4b4b),
@@ -43,7 +46,7 @@ class ResultNormalWidget extends StatelessWidget {
             ),
           ),
           Text(
-            (digit3 == null) ? '***' : digit3!.replaceAll(',', '   |   '),
+            (digit3 == null) ? !isMulti? '***':'***  |  *** |  ***' : digit3!.replaceAll(',', '   |   '),
             style: TextStyle(
               fontSize: 18,
               color: Color(0xFF4d4b4b),
@@ -54,5 +57,4 @@ class ResultNormalWidget extends StatelessWidget {
       ),
     );
   }
-
 }

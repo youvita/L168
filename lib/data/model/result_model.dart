@@ -4,12 +4,12 @@ part 'result_model.g.dart';
 
 @JsonSerializable()
 class ResultModel {
-  final int? crid;
+  int? crid;
   final int lid;
   final int cid;
   final String date;
-  final String? digit2;
-  final String? digit3;
+  String? digit2;
+  String? digit3;
   final String cnm;
   final bool multi;
 

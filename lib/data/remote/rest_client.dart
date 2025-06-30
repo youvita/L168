@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import '../model/channel_model.dart';
 import '../model/lottery_play_req.dart';
 import '../model/lottery_play_res.dart';
+import '../model/result_model.dart';
 import '../model/result_res_model.dart';
 import '../network/base_response.dart';
 
@@ -21,7 +22,7 @@ abstract class RestClient {
     @Query('page') int page,
     @Query('size') int size,
     @Query('date') String date,
-      @Query('agencyId') int? agencyId,
+    @Query('agencyId') int? agencyId,
   );
 
   @GET('lottery-result')
@@ -38,11 +39,12 @@ abstract class RestClient {
   );
 
   @POST("lottery-play")
-  Future<BaseResponse<LotteryPlayRes>> lotteryPlay(
-    @Body() LotteryPlayReq body,
-  );
+  Future<BaseResponse<LotteryPlayRes>> lotteryPlay(@Body() LotteryPlayReq body);
 
   @GET("agencies")
   Future<BaseResponse<List<AgencyModel>>> getAgencies();
+
+  @POST('update-result')
+  Future<BaseResponse<int>> updateResult(@Body() ResultModel body);
 
 }
