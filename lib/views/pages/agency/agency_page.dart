@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+
+import '../../../data/di/app_module.dart';
+import '../../../data/model/agency_model.dart';
+
+class AgencyPage extends StatelessWidget {
+
+  const AgencyPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ContactListScreen();
+  }
+}
+
+class ContactListScreen extends StatefulWidget {
+
+  const ContactListScreen({super.key});
+
+  @override
+  State<ContactListScreen> createState() => _ContactListScreenState();
+}
+
+class _ContactListScreenState extends State<ContactListScreen> {
+
+  final agencyItems = List<AgencyModel>.empty(growable: true);
+
+  @override
+  void initState() {
+    _getAgencies();
+    super.initState();
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.grey[50],
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.close, color: Colors.black, size: 28),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'ភ្នាក់ងារ',
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 22,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: ListView.separated(
+        padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+        itemCount: agencyItems.length,
+        separatorBuilder: (context, index) => Divider(
+          height: 1,
+          color: Colors.grey[200],
+          indent: 72,
+        ),
+        itemBuilder: (context, index) {
+          final agency = agencyItems[index];
+          return Container(
+            color: Colors.white,
+            child: ListTile(
+              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+              leading: CircleAvatar(
+                radius: 24,
+                backgroundColor: Colors.blue[600],
+                child: Icon(
+                  Icons.person,
+                  color: Colors.white,
+                  size: 28,
+                ),
+              ),
+              title: Text(
+                agency.name,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black87,
+                ),
+              ),
+              subtitle: Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: Text(
+                  agency.phone,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey[600],
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+              trailing: Transform.scale(
+                scale: 0.9,
+                child: Switch(
+                  value: agency.status == 1,
+                  onChanged: (bool value) {
+                    _changeAgencyStatus(agency.uid);
+                    setState(() {
+                      agency.status = value ? 1 : 0;
+                    });
+                  },
+                  activeColor: Colors.white,
+                  activeTrackColor: Colors.blue[400],
+                  inactiveThumbColor: Colors.white,
+                  inactiveTrackColor: Colors.pink[300],
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          _showAddContactDialog();
+        },
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.blue[600],
+        elevation: 4,
+        child: Icon(Icons.add, size: 32),
+      ),
+    );
+  }
+
+  void _showAddContactDialog() {
+    /*final nameController = TextEditingController();
+    final phoneController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Add New Contact'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameController,
+                decoration: InputDecoration(
+                  labelText: 'Name',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              SizedBox(height: 16),
+              TextField(
+                controller: phoneController,
+                decoration: InputDecoration(
+                  labelText: 'Phone Number',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.phone,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (nameController.text.isNotEmpty &&
+                    phoneController.text.isNotEmpty) {
+                  setState(() {
+                    contacts.add(Contact(
+                      name: nameController.text,
+                      phoneNumber: phoneController.text,
+                    ));
+                  });
+                  Navigator.pop(context);
+                }
+              },
+              child: Text('Add'),
+            ),
+          ],
+        );
+      },
+    );*/
+  }
+
+  void _getAgencies() {
+    restClient.getAgencies().then((value) {
+      for(AgencyModel o in value.data??[]) {
+        agencyItems.add(o);
+      }
+      setState(() {
+        agencyItems;
+      });
+    },);
+  }
+
+  void _changeAgencyStatus(int uid) {
+    restClient.changeAgencyStatus(uid);
+  }
+
+}

@@ -55,4 +55,9 @@ abstract class RestClient {
       @Query('day') int day,
       );
 
+  @PUT('agency-status/{uid}')
+  Future<BaseResponse<int>> changeAgencyStatus(
+      @Path('uid') int uid
+      );
+
 }

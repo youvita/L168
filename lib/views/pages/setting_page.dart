@@ -4,6 +4,7 @@ import 'package:bluetooth_print_plus/bluetooth_print_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:l168/data/model/play_model.dart';
+import 'package:l168/views/pages/agency/agency_page.dart';
 import 'package:l168/views/widgets/play_board_paper_widget.dart';
 import 'package:widgets_to_image/widgets_to_image.dart';
 
@@ -96,20 +97,28 @@ class _SettingPageState extends State<SettingPage>
                   ),
                 ),
               ),
-              Card(
-                color: Color.fromARGB(189, 255, 128, 55),
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.person_3, color: Colors.white),
-                      Text(
-                        "ភ្នាក់ងារ",
-                        style: _getTextStyle(),
-                      ),
-                    ],
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => AgencyPage()),
+                  );
+                },
+                child: Card(
+                  color: Color.fromARGB(189, 255, 128, 55),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.person_3, color: Colors.white),
+                        Text(
+                          "ភ្នាក់ងារ",
+                          style: _getTextStyle(),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

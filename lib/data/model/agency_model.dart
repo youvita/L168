@@ -7,7 +7,7 @@ class AgencyModel {
   final int uid;
   final String name;
   final String phone;
-  final int status;
+  int status;
 
   AgencyModel(this.uid, this.name, this.phone, this.status);
 
