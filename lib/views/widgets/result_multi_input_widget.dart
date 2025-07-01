@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:l168/data/model/result_model.dart';
+import 'package:l168/views/widgets/buttons/close_button_widget.dart';
 import 'package:l168/views/widgets/result_key_pad_widget.dart';
 import 'package:l168/views/widgets/result_text_field_widget.dart';
 
@@ -68,19 +69,10 @@ class _ResultMultiInputWidgetState extends State<ResultMultiInputWidget> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.all(10),
             child: Row(
               children: [
-                IconButton(
-                  onPressed: () {
-                    close();
-                  },
-                  icon: Image(
-                    image: AssetImage('assets/icon/close.png'),
-                    fit: BoxFit.cover,
-                    height: 40,
-                  ),
-                ),
+                CloseButtonWidget(),
                 Expanded(
                   child: Center(
                     child: const Text(

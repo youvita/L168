@@ -47,7 +47,7 @@ class _HomePageState extends State<HomePage>
       getAgencies();
       storage.getProfile().then((o) {
         if (o != null) {
-          AgencyModel model = AgencyModel(o.uid,  o.name, o.phone, o.status);
+          AgencyModel model = AgencyModel(o.uid,  o.name, o.phone, '', o.status, '');
           final item = PopupMenuItem(
             value: model,
             child: Center(

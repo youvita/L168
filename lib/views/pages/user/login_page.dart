@@ -8,7 +8,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 
 import '../../../custom_icons_icons.dart';
 import '../../widgets/icon_button_widget.dart';
-import '../../widgets/text_button_widget.dart';
+import '../../widgets/buttons/text_button_widget.dart';
 
 T? castOrNull<T>(dynamic x) => x is T ? x : null;
 class LoginPage extends StatefulWidget {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/core/colors_util.dart';
+import '../../../data/core/colors_util.dart';
 
 class TextButtonWidget extends StatelessWidget {
   final String text;

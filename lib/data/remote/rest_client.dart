@@ -60,4 +60,9 @@ abstract class RestClient {
       @Path('uid') int uid
       );
 
+  @POST('agency-save')
+  Future<BaseResponse<int>> saveAgency(
+      @Body() AgencyModel obj
+      );
+
 }

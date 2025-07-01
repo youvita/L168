@@ -15,7 +15,7 @@ import 'package:l168/views/widget_tree.dart';
 import 'package:l168/views/widgets/channel_widget.dart';
 import 'package:l168/views/widgets/icon_button_widget.dart';
 import 'package:l168/views/widgets/play_board_paper_widget.dart';
-import 'package:l168/views/widgets/text_button_widget.dart';
+import 'package:l168/views/widgets/buttons/text_button_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:widgets_to_image/widgets_to_image.dart';
 import '../../custom_icons_icons.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:l168/views/widgets/text_button_widget.dart';
+import 'package:l168/views/widgets/buttons/text_button_widget.dart';
 
 import '../../../custom_icons_icons.dart';
 import 'icon_button_widget.dart';
