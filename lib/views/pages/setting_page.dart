@@ -11,6 +11,7 @@ import 'package:widgets_to_image/widgets_to_image.dart';
 import '../../data/item/play_type_item.dart';
 import '../../data/printer/command_tool.dart';
 import '../../data/printer/test_print_widget.dart';
+import '../widgets/lottery_widget.dart';
 import 'bluetooth_page.dart';
 
 class SettingPage extends StatefulWidget {
@@ -80,20 +81,23 @@ class _SettingPageState extends State<SettingPage>
                   ),
                 ),
               ),
-              Card(
-                color: Color.fromARGB(100, 244, 161, 231),
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.punch_clock, color: Colors.white),
-                      Text(
-                        "ម៉ោងបិទ",
-                        style: _getTextStyle(),
-                      ),
-                    ],
+              GestureDetector(
+                onTap: () => _showLotteries(),
+                child: Card(
+                  color: Color.fromARGB(100, 244, 161, 231),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.punch_clock, color: Colors.white),
+                        Text(
+                          "ម៉ោងបិទ",
+                          style: _getTextStyle(),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -169,22 +173,21 @@ class _SettingPageState extends State<SettingPage>
     );
   }
 
-  void _print() async {
-    final bytes = await controller.capture();
-    if (bytes == null) {
-      return;
-    }
-
-    await escCommand.cleanCommand();
-    await escCommand.image(image: bytes);
-    final cmd = await escCommand.getCommand();
-    BluetoothPrintPlus.write(cmd);
-  }
-
   @override
   bool get wantKeepAlive => true;
 
   TextStyle _getTextStyle() {
     return TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.w500);
   }
+
+  void _showLotteries() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: false,
+      builder: (BuildContext context) {
+        return LotteryWidget();
+      },
+    );
+  }
+
 }

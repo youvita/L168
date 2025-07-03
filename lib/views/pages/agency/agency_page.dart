@@ -6,7 +6,6 @@ import '../../../data/di/app_module.dart';
 import '../../../data/model/agency_model.dart';
 
 class AgencyPage extends StatelessWidget {
-
   const AgencyPage({super.key});
 
   @override
@@ -16,7 +15,6 @@ class AgencyPage extends StatelessWidget {
 }
 
 class ContactListScreen extends StatefulWidget {
-
   const ContactListScreen({super.key});
 
   @override
@@ -24,7 +22,6 @@ class ContactListScreen extends StatefulWidget {
 }
 
 class _ContactListScreenState extends State<ContactListScreen> {
-
   final agencyItems = List<AgencyModel>.empty(growable: true);
 
   @override
@@ -32,6 +29,7 @@ class _ContactListScreenState extends State<ContactListScreen> {
     _getAgencies();
     super.initState();
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -42,7 +40,10 @@ class _ContactListScreenState extends State<ContactListScreen> {
             Container(
               color: Colors.white,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Stack(
                   children: [
                     CloseButtonWidget(),
@@ -55,7 +56,7 @@ class _ContactListScreenState extends State<ContactListScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),
@@ -64,18 +65,18 @@ class _ContactListScreenState extends State<ContactListScreen> {
               child: ListView.separated(
                 padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                 itemCount: agencyItems.length,
-                separatorBuilder: (context, index) => Divider(
-                  height: 1,
-                  color: Colors.grey[200],
-                  indent: 72,
-                ),
+                separatorBuilder: (context, index) =>
+                    Divider(height: 1, color: Colors.grey[200], indent: 72),
                 itemBuilder: (context, index) {
                   final agency = agencyItems[index];
                   return Container(
                     color: Colors.white,
                     child: ListTile(
                       onTap: () => _showAddContactDialog(agency, index),
-                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 0,
+                      ),
                       leading: CircleAvatar(
                         radius: 24,
                         backgroundColor: Colors.blue[600],
@@ -118,7 +119,8 @@ class _ContactListScreenState extends State<ContactListScreen> {
                           activeTrackColor: Colors.blue[400],
                           inactiveThumbColor: Colors.white,
                           inactiveTrackColor: Colors.pink[300],
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
                         ),
                       ),
                     ),
@@ -129,30 +131,47 @@ class _ContactListScreenState extends State<ContactListScreen> {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
+      floatingActionButton: GestureDetector(
+        onTap: () {
           _showAddContactDialog(null, 0);
         },
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.blue[600],
-        elevation: 4,
-        child: Icon(Icons.add, size: 32),
+        child: Align(
+          alignment: Alignment.bottomRight,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                height: 70,
+                width: 70,
+                child: Image.asset('assets/images/button_normal.png'),
+              ),
+              Icon(Icons.add, color: Colors.blueAccent, size: 30),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   void _showAddContactDialog(AgencyModel? obj, int index) {
-    Navigator.push(context, MaterialPageRoute(builder: (context) => AddAgencyPage(model: obj, callback: (p0) {
-      print('xxxxxxxxxx.......obj : ' + p0.toJson().toString());
-      if(obj == null) {
-        agencyItems.insert(0, p0);
-      } else {
-        agencyItems[index] = p0;
-      }
-      setState(() {
-        agencyItems;
-      });
-    },)));
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddAgencyPage(
+          model: obj,
+          callback: (p0) {
+            if (obj == null) {
+              agencyItems.insert(0, p0);
+            } else {
+              agencyItems[index] = p0;
+            }
+            setState(() {
+              agencyItems;
+            });
+          },
+        ),
+      ),
+    );
     /*final nameController = TextEditingController();
     final phoneController = TextEditingController();
 
@@ -210,17 +229,16 @@ class _ContactListScreenState extends State<ContactListScreen> {
 
   void _getAgencies() {
     restClient.getAgencies().then((value) {
-      for(AgencyModel o in value.data??[]) {
+      for (AgencyModel o in value.data ?? []) {
         agencyItems.add(o);
       }
       setState(() {
         agencyItems;
       });
-    },);
+    });
   }
 
   void _changeAgencyStatus(int uid) {
     restClient.changeAgencyStatus(uid);
   }
-
 }
