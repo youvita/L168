@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -6,6 +7,7 @@ import 'package:l168/data/di/app_module.dart';
 import 'package:l168/data/model/agency_model.dart';
 import 'package:l168/data/model/home.dart';
 import 'package:l168/data/notifiers.dart';
+import 'package:l168/views/pages/user/login_page.dart';
 import 'package:l168/views/widgets/day_widget.dart';
 import 'package:l168/views/widgets/home_widget.dart';
 import 'package:provider/provider.dart';
@@ -89,7 +91,7 @@ class _HomePageState extends State<HomePage>
               padding: const EdgeInsets.all(10.0),
               child: GestureDetector(
                 onTap: () {
-                  storage.clearData();
+                  _showStandardLogoutDialog(context);
                 },
                 child: Image(
                   image: AssetImage('assets/images/exit.png'),
@@ -290,6 +292,36 @@ class _HomePageState extends State<HomePage>
         _reload();
       }
     });
+  }
+
+  void _showStandardLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('ចាកចេញ'),
+          content: Text('តើអ្នកពិតជាចង់ចាកចេញពី L168 នេះមែនទេ?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text('បោះបង់'),
+            ),
+            TextButton(
+              onPressed: () {
+                storage.clearData();
+                //Navigator.of(context).pop();
+                Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginPage()), (route) => false);
+                //_handleLogout(context);
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.red,
+              ),
+              child: Text('ចាកចេញ'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
 }
