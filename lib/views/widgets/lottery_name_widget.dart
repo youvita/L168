@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:l168/data/di/app_module.dart';
 import 'package:l168/data/model/lottery_model.dart';
-import 'package:l168/data/model/result_model.dart';
-import 'package:l168/views/widgets/result_key_pad_widget.dart';
-import 'package:l168/views/widgets/text_field_widget.dart';
 
 import 'buttons/close_button_widget.dart';
 

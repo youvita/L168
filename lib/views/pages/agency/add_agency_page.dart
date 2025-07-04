@@ -31,9 +31,9 @@ class _FormScreenState extends State<FormScreen> {
   final TextEditingController _pwdController = TextEditingController();
   final TextEditingController _addressController = TextEditingController();
 
-  bool _isPriceValid = true;
-  bool _isPackagePriceValid = true;
-  bool _isDiscountPriceValid = false; // Red indicator as shown in image
+  final bool _isPriceValid = true;
+  final bool _isPackagePriceValid = true;
+  final bool _isDiscountPriceValid = false; // Red indicator as shown in image
   bool _isSavable = false;
 
   @override

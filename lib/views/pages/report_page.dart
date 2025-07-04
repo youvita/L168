@@ -1,6 +1,4 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:l168/data/di/app_module.dart';
 import 'package:l168/data/model/report_model.dart';
 import 'package:l168/data/notifiers.dart';
@@ -11,8 +9,6 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../widgets/date_chooser_widget.dart';
 import '../widgets/day_widget.dart';
-import '../widgets/month_widget.dart';
-import '../widgets/year_chooser_widget.dart';
 
 class ReportPage extends StatefulWidget {
   const ReportPage({super.key});

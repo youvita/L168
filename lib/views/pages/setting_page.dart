@@ -1,15 +1,11 @@
-import 'dart:typed_data';
 
 import 'package:bluetooth_print_plus/bluetooth_print_plus.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:l168/data/model/play_model.dart';
 import 'package:l168/views/pages/agency/agency_page.dart';
-import 'package:l168/views/widgets/play_board_paper_widget.dart';
 import 'package:widgets_to_image/widgets_to_image.dart';
 
 import '../../data/item/play_type_item.dart';
-import '../../data/printer/command_tool.dart';
 import '../../data/printer/test_print_widget.dart';
 import '../widgets/lottery_widget.dart';
 import 'bluetooth_page.dart';

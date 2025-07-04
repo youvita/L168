@@ -41,7 +41,7 @@ class TokenInterceptor extends Interceptor {
               if (response != null) {
                 //initialize the AppStorage and saving the token
                 storage.setAccessToken(response['token']);
-                // adding token into your header
+                // adding token into your    header
                 dio.options.headers['Authorization'] =
                     storage.getAccessToken.toString();
                 try {

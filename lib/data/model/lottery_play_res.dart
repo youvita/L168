@@ -1,6 +1,5 @@
 
 import 'package:json_annotation/json_annotation.dart';
-import 'package:l168/data/model/play_model.dart';
 
 part 'lottery_play_res.g.dart';
 
