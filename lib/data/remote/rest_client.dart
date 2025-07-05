@@ -34,6 +34,9 @@ abstract class RestClient {
   @GET('lotteries')
   Future<BaseResponse<List<LotteryModel>>> getLotteries();
 
+  @POST('lottery-update')
+  Future<BaseResponse<String>> updateLottery(@Body() LotteryModel model);
+
   @GET("channels")
   Future<BaseResponse<List<ChannelModel>>> getChannelByLotteryId(
     @Query("lid") int lid,
@@ -50,19 +53,14 @@ abstract class RestClient {
 
   @GET('admin-report')
   Future<BaseResponse<ReportModel>> getReport(
-      @Query('year') int year,
-      @Query('month') int month,
-      @Query('day') int day,
-      );
+    @Query('year') int year,
+    @Query('month') int month,
+    @Query('day') int day,
+  );
 
   @PUT('agency-status/{uid}')
-  Future<BaseResponse<int>> changeAgencyStatus(
-      @Path('uid') int uid
-      );
+  Future<BaseResponse<int>> changeAgencyStatus(@Path('uid') int uid);
 
   @POST('agency-save')
-  Future<BaseResponse<int>> saveAgency(
-      @Body() AgencyModel obj
-      );
-
+  Future<BaseResponse<int>> saveAgency(@Body() AgencyModel obj);
 }

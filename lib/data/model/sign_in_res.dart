@@ -6,9 +6,9 @@ part 'sign_in_res.g.dart';
 class SignInRes {
   final String accessToken;
   final String refreshToken;
-  final int expire;
-  final int refreshExpire;
-  final ProfileModel profile;
+  final int? expire;
+  final int? refreshExpire;
+  final ProfileModel? profile;
 
   SignInRes(this.accessToken, this.refreshToken, this.expire, this.refreshExpire, this.profile);
 

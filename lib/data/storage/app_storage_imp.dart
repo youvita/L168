@@ -43,7 +43,7 @@ class AppStorageImp extends AppStorage {
   }
 
   @override
-  void setProfile(ProfileModel profile) async {
+  void setProfile(ProfileModel? profile) async {
     await storage.write(key: AppKey.profile, value: jsonEncode.call(profile));
   }
 

@@ -3,7 +3,7 @@ import 'package:l168/data/model/profile_model.dart';
 
 abstract class AppStorage {
 
-  void setProfile(ProfileModel profile);
+  void setProfile(ProfileModel? profile);
   Future<ProfileModel?> getProfile();
 
   void setAccessToken(String token);

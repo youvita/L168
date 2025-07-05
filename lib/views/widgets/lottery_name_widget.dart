@@ -55,7 +55,7 @@ class _LotteryNameWidgetState extends State<LotteryNameWidget> {
                 },
                 child: Text(
                   'រក្សាទុក',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: isSavable? Colors.black : Colors.grey),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: isSavable? Colors.blue : Colors.grey),
                 ),
               ),
             ],
@@ -88,6 +88,11 @@ class _LotteryNameWidgetState extends State<LotteryNameWidget> {
                 borderSide: BorderSide(color: Colors.transparent),
               ),
             ),
+            onChanged: (value) {
+              setState(() {
+                isSavable = controller.text.isNotEmpty;
+              });
+            },
           ),
         ),
         SizedBox(height: 20),
@@ -104,13 +109,6 @@ class _LotteryNameWidgetState extends State<LotteryNameWidget> {
     Navigator.pop(context);
   }
 
-  bool is2Digit(String text) {
-    return text.length == 2;
-  }
-
-  bool is3Digit(String text) {
-    return text.length == 3;
-  }
 
   void validate() {
 
