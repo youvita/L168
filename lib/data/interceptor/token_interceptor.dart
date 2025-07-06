@@ -35,8 +35,11 @@ class TokenInterceptor extends Interceptor {
               Logger.log(msg: "Refresh Token Called");
               storage.setAccessToken(value.data!.accessToken);
               storage.setRefreshToken(value.data!.refreshToken);
-              err.requestOptions.extra['Authorization'] = 'Bearer ${value.data!.accessToken}';
-              handler.next(err);
+              err.requestOptions.headers['Authorization'] = 'Bearer ${value.data!.accessToken}';
+
+              final refreshResponse = await dio.fetch(err.requestOptions);
+              handler.resolve(refreshResponse);
+              //handler.next(err);
               ///replace with your model class
               /*dynamic response = value.data;
               if (response != null) {
