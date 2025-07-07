@@ -42,6 +42,9 @@ abstract class RestClient {
     @Query("lid") int lid,
   );
 
+  @POST("channel-dis/{cid}")
+  Future<BaseResponse<dynamic>> toggleChannel(@Path("cid") int cid);
+
   @POST("lottery-play")
   Future<BaseResponse<LotteryPlayRes>> lotteryPlay(@Body() LotteryPlayReq body);
 

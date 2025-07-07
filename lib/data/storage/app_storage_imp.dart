@@ -1,6 +1,7 @@
 
 import 'dart:convert';
 
+import 'package:l168/data/model/lottery_model.dart';
 import 'package:l168/data/model/profile_model.dart';
 import 'package:l168/data/storage/app_storage.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -9,6 +10,20 @@ import 'package:l168/key/app_key.dart';
 class AppStorageImp extends AppStorage {
 
   final storage = FlutterSecureStorage();
+
+  @override
+  Future<void> setLotteries(List<LotteryModel> list) async {
+    String encodedJson = jsonEncode(list);
+    await storage.write(key: AppKey.lotteries, value: encodedJson);
+  }
+
+  @override
+  Future<List<LotteryModel>?> getLotteries() async {
+    String? jsonString = await storage.read(key: AppKey.lotteries);
+    var tagObjsJson = jsonDecode(jsonString!) as List;
+    List<LotteryModel> tagObjs = tagObjsJson.map((tagJson) => LotteryModel.fromJson(tagJson)).toList();
+    return tagObjs;
+  }
 
   @override
   Future<void> setAccessToken(String token) async {

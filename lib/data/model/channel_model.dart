@@ -10,9 +10,9 @@ class ChannelModel {
   final int digit2;
   final int digit3;
   final int digit4;
-  final bool display;
+  bool display;
 
-  const ChannelModel({ // Use const constructor if all fields are final
+  ChannelModel({ // Use const constructor if all fields are final
     required this.id,
     required this.cpid,
     required this.cnm,

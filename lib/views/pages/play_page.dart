@@ -11,6 +11,7 @@ import 'package:l168/data/item/play_type_item.dart';
 import 'package:l168/data/model/channel_model.dart';
 import 'package:l168/data/model/home_model.dart';
 import 'package:l168/data/model/lottery_model.dart';
+import 'package:l168/data/notifiers.dart';
 import 'package:l168/views/widget_tree.dart';
 import 'package:l168/views/widgets/channel_widget.dart';
 import 'package:l168/views/widgets/icon_button_widget.dart';
@@ -66,6 +67,7 @@ class _PlayPageState extends State<PlayPage> {
       //final data = ResultResModel.fromJson(value.data);
       //final data = List<ResultResModel>.from(jsonDecode(value.data));
       lotteries = res.data!;
+      //storage.setLotteries(lotteries);
       for (var lottery in lotteries) {
         if (selectedLottery == null && _checkLotteryTime(lottery)) {
           setState(() {
