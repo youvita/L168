@@ -4,9 +4,9 @@ part 'lottery_model.g.dart';
 @JsonSerializable()
 class LotteryModel {
   final int lid; // Typically IDs are final once set
-  final String lnm;
-  final int closedH;
-  final int closedM;
+  String lnm;
+  int closedH;
+  int closedM;
   final int status; // Status might also be final depending on usage
   final int ord; // Order might also be final
 

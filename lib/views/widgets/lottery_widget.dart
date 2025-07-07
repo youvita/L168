@@ -13,7 +13,6 @@ class LotteryWidget extends StatefulWidget {
 }
 
 class _LotteryWidgetState extends State<LotteryWidget> {
-  bool isSavable = false;
   final List<LotteryModel> lotteries = [];
 
   @override
@@ -115,10 +114,13 @@ class _LotteryWidgetState extends State<LotteryWidget> {
                       Flexible(
                         fit: FlexFit.tight,
                         flex: 2,
-                        child: Center(
-                          child: Text(
-                            _timeStart(o.closedH, o.closedM),
-                            style: _textStyle(),
+                        child: GestureDetector(
+                          onTap: () => _showTimePicker(o),
+                          child: Center(
+                            child: Text(
+                              _timeStart(o),
+                              style: _textStyle(),
+                            ),
                           ),
                         ),
                       ),
@@ -132,8 +134,6 @@ class _LotteryWidgetState extends State<LotteryWidget> {
       ),
     );
   }
-
-  void save() {}
 
   void close() {
     Navigator.pop(context);
@@ -157,7 +157,9 @@ class _LotteryWidgetState extends State<LotteryWidget> {
     );
   }
 
-  String _timeStart(int hour, int minute) {
+  String _timeStart(LotteryModel model) {
+    int hour = model.closedH;
+    int minute = model.closedM;
     int mHour = hour;
     String time = '';
     if (hour < 12) {
@@ -189,6 +191,32 @@ class _LotteryWidgetState extends State<LotteryWidget> {
         );
       },
     );
+  }
+
+  void _showTimePicker(LotteryModel model) {
+    Future<TimeOfDay?> selectedTime24Hour = showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: model.closedH, minute: model.closedM),
+      builder: (BuildContext context, Widget? child) {
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
+          child: child!,
+        );
+      },
+    );
+
+    selectedTime24Hour.then((value) {
+      if (value != null) {
+        model.closedH = value.hour;
+        model.closedM = value.minute;
+        restClient.updateLottery(model).then((value) {
+          setState(() {
+            model;
+          });
+        },);
+      }
+
+    },);
   }
 
 }

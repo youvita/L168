@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:l168/data/di/app_module.dart';
 import 'package:l168/data/model/lottery_model.dart';
 
 import 'buttons/close_button_widget.dart';
@@ -70,7 +71,7 @@ class _LotteryNameWidgetState extends State<LotteryNameWidget> {
             keyboardType: TextInputType.text,
             textAlignVertical: TextAlignVertical.center,
             textAlign: TextAlign.center,
-            maxLength: 5,
+            maxLength: 20,
             decoration: InputDecoration(
               hintText: '',
               hintStyle: TextStyle(fontSize: 20, color: Colors.grey),
@@ -102,16 +103,17 @@ class _LotteryNameWidgetState extends State<LotteryNameWidget> {
 
   void save() {
     final o = widget.model;
-
+    if(isSavable) {
+      o.lnm = controller.text;
+      restClient.updateLottery(o).then((value) {
+        widget.callback!(o);
+        close();
+      },);
+    }
   }
 
   void close() {
     Navigator.pop(context);
-  }
-
-
-  void validate() {
-
   }
 
 }

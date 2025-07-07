@@ -35,7 +35,7 @@ abstract class RestClient {
   Future<BaseResponse<List<LotteryModel>>> getLotteries();
 
   @POST('lottery-update')
-  Future<BaseResponse<String>> updateLottery(@Body() LotteryModel model);
+  Future<BaseResponse<dynamic>> updateLottery(@Body() LotteryModel model);
 
   @GET("channels")
   Future<BaseResponse<List<ChannelModel>>> getChannelByLotteryId(
