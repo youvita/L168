@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:l168/views/pages/agency/agency_page.dart';
 import 'package:l168/views/pages/lottery/lottery_channel_page.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../widgets/lottery_widget.dart';
 import 'bluetooth_page.dart';
@@ -15,6 +15,27 @@ class SettingPage extends StatefulWidget {
 
 class _SettingPageState extends State<SettingPage>
     with AutomaticKeepAliveClientMixin {
+  PackageInfo _packageInfo = PackageInfo(
+    appName: 'Unknown',
+    packageName: 'Unknown',
+    version: 'Unknown',
+    buildNumber: 'Unknown',
+    buildSignature: 'Unknown',
+    installerStore: 'Unknown',
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _initPackageInfo();
+  }
+
+  Future<void> _initPackageInfo() async {
+    final info = await PackageInfo.fromPlatform();
+    setState(() {
+      _packageInfo = info;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +53,9 @@ class _SettingPageState extends State<SettingPage>
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => LotteryChannelPage()),
+                    MaterialPageRoute(
+                      builder: (context) => LotteryChannelPage(),
+                    ),
                   );
                 },
                 child: Card(
@@ -44,21 +67,19 @@ class _SettingPageState extends State<SettingPage>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.text_format, color: Colors.white),
-                        Text(
-                          "ប៉ុស្តន៍",
-                          style: _getTextStyle(),
-                        ),
+                        Text("ប៉ុស្តន៍", style: _getTextStyle()),
                       ],
                     ),
                   ),
                 ),
               ),
-              GestureDetector(onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => BluetoothPage()),
-                );
-              },
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => BluetoothPage()),
+                  );
+                },
                 child: Card(
                   color: Color.fromARGB(178, 60, 195, 242),
                   child: Padding(
@@ -68,10 +89,7 @@ class _SettingPageState extends State<SettingPage>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.print, color: Colors.white),
-                        Text(
-                          "ម៉ាសុីនព្រីន",
-                          style: _getTextStyle(),
-                        ),
+                        Text("ម៉ាសុីនព្រីន", style: _getTextStyle()),
                       ],
                     ),
                   ),
@@ -88,10 +106,7 @@ class _SettingPageState extends State<SettingPage>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.punch_clock, color: Colors.white),
-                        Text(
-                          "ម៉ោងបិទ",
-                          style: _getTextStyle(),
-                        ),
+                        Text("ម៉ោងបិទ", style: _getTextStyle()),
                       ],
                     ),
                   ),
@@ -113,16 +128,33 @@ class _SettingPageState extends State<SettingPage>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.person_3, color: Colors.white),
-                        Text(
-                          "ភ្នាក់ងារ",
-                          style: _getTextStyle(),
-                        ),
+                        Text("ភ្នាក់ងារ", style: _getTextStyle()),
                       ],
                     ),
                   ),
                 ),
               ),
             ],
+          ),
+        ),
+
+        //Text('L168', style: TextStyle(color: Colors.black54, fontSize: 18, fontWeight: FontWeight.bold),),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.blue[100],
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              _packageInfo.version,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Colors.blue[700],
+              ),
+            ),
           ),
         ),
       ],
@@ -133,7 +165,11 @@ class _SettingPageState extends State<SettingPage>
   bool get wantKeepAlive => true;
 
   TextStyle _getTextStyle() {
-    return TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.w500);
+    return TextStyle(
+      fontSize: 18,
+      color: Colors.white,
+      fontWeight: FontWeight.w500,
+    );
   }
 
   void _showLotteries() {
@@ -145,5 +181,4 @@ class _SettingPageState extends State<SettingPage>
       },
     );
   }
-
 }
