@@ -10,11 +10,13 @@ import '../../data/item/play_type_item.dart';
 class PlayBoardPaperWidget extends StatelessWidget {
   const PlayBoardPaperWidget({
     super.key,
+    required this.name,
     required this.controller,
     required this.groupList,
     required this.total,
   });
 
+  final String name;
   final WidgetsToImageController controller;
   final List<PlayTypeItem> groupList;
   final double total;
@@ -33,7 +35,7 @@ class PlayBoardPaperWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('យួនពេលល្ងាច', style: TextStyle(fontFamily: 'NotoSansKhmer', fontSize: 4, fontWeight: FontWeight.bold)),
+              Text(name, style: TextStyle(fontFamily: 'NotoSansKhmer', fontSize: 4, fontWeight: FontWeight.bold)),
               Center(
                 child: ListView.builder(
                   padding: EdgeInsets.all(2),
@@ -66,7 +68,7 @@ class PlayBoardPaperWidget extends StatelessWidget {
               SizedBox(height: 1),
               Text(DateUtil.formatDateDDMMMMYYYY(DateTime.now()), style: TextStyle(fontFamily: 'NotoSansKhmer', fontSize: 4)),
               SizedBox(height: 1),
-              Text('ពិនិត្យអោយច្បាស់ ស៊ីសងតាមកន្ទុយ', style: TextStyle(fontFamily: 'NotoSansKhmer', fontSize: 3.5)),
+              Text('ពិនិត្យអោយច្បាស់ ស៊ីសងតាមកន្ទុយ', style: TextStyle(fontFamily: 'NotoSansKhmer', fontSize: 3.5, fontWeight: FontWeight.normal)),
             ],
           ),
         ) : Container(
@@ -76,7 +78,7 @@ class PlayBoardPaperWidget extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text('យួនពេលល្ងាច', style: TextStyle(fontFamily: 'NotoSansKhmer', fontSize: 4, fontWeight: FontWeight.bold)),
+              Text(name, style: TextStyle(fontFamily: 'NotoSansKhmer', fontSize: 4, fontWeight: FontWeight.bold)),
               Center(
                 child: ListView.builder(
                   padding: EdgeInsets.all(2),
@@ -109,7 +111,7 @@ class PlayBoardPaperWidget extends StatelessWidget {
               SizedBox(height: 1),
               Text(DateUtil.formatDateDDMMMMYYYY(DateTime.now()), style: TextStyle(fontFamily: 'NotoSansKhmer', fontSize: 4)),
               SizedBox(height: 1),
-              Text('ពិនិត្យអោយច្បាស់ ស៊ីសងតាមកន្ទុយ', style: TextStyle(fontFamily: 'NotoSansKhmer', fontSize: 3.5)),
+              Text('ពិនិត្យអោយច្បាស់ ស៊ីសងតាមកន្ទុយ', style: TextStyle(fontFamily: 'NotoSansKhmer', fontSize: 3.5, fontWeight: FontWeight.normal)),
             ],
           ),
         ),

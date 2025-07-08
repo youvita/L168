@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:bluetooth_print_plus/bluetooth_print_plus.dart' hide Alignment;
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -11,7 +12,6 @@ import 'package:l168/data/item/play_type_item.dart';
 import 'package:l168/data/model/channel_model.dart';
 import 'package:l168/data/model/home_model.dart';
 import 'package:l168/data/model/lottery_model.dart';
-import 'package:l168/data/notifiers.dart';
 import 'package:l168/views/widget_tree.dart';
 import 'package:l168/views/widgets/channel_widget.dart';
 import 'package:l168/views/widgets/icon_button_widget.dart';
@@ -111,10 +111,6 @@ class _PlayPageState extends State<PlayPage> {
         listPlayModel.add(obj!);
       }
     }
-
-    //binding.printLayout.recycler.adapter = PlayAdapterPrint(requireContext(), groupList)
-    //binding.printLayout.recycler.layoutManager = LinearLayoutManager(requireContext())
-
     if (selectedLottery != null) {
       if (total > 0) {
         final req = LotteryPlayReq(
@@ -123,22 +119,38 @@ class _PlayPageState extends State<PlayPage> {
           data: listPlayModel,
         );
         restClient.lotteryPlay(req).then((value) {
-          Provider.of<HomeNotifier>(context, listen: false).add(
-            HomeModel(
-              lnm: selectedLottery!.lnm,
-              total: total,
-              pid: value.data!.pid,
-              created: value.data!.date,
-              repay: false,
-              data: listPlayModel,
-            ),
-          );
-
+          if(value.succeed == true) {
+            _print();
+            Provider.of<HomeNotifier>(context, listen: false).add(
+              HomeModel(
+                lnm: selectedLottery!.lnm,
+                total: total,
+                pid: value.data!.pid,
+                created: value.data!.date,
+                repay: false,
+                data: listPlayModel,
+              ),
+            );
+          } else {
+            _showDisableAccountMsg(value.message);
+          }
         });
       } else {
         toast("សូមបញ្ចូលទិន្នន័យ");
       }
     }
+  }
+
+  void _showDisableAccountMsg(String? message) {
+    AwesomeDialog(
+      context: context,
+      headerAnimationLoop: false,
+      dialogType: DialogType.noHeader,
+      title: 'គណនីត្រូវបានបីទ',
+      desc: '$message',
+      btnOkOnPress: () {},
+      btnOkIcon: Icons.check_circle,
+    ).show();
   }
 
   void refreshMultiply(List<ChannelModel> list) {
@@ -172,6 +184,7 @@ class _PlayPageState extends State<PlayPage> {
     return Stack(
       children: [
         PlayBoardPaperWidget(
+          name: selectedLottery?.lnm??'',
           controller: controller,
           groupList: groupList,
           total: total,
@@ -228,7 +241,6 @@ class _PlayPageState extends State<PlayPage> {
                         context,
                         MaterialPageRoute(
                             builder: (context) => BluetoothPage()));*/
-                      _print();
                       saveAndPrint();
                     },
                     style: FilledButton.styleFrom(
