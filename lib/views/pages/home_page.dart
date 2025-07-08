@@ -8,6 +8,7 @@ import 'package:l168/data/model/home.dart';
 import 'package:l168/data/notifiers.dart';
 import 'package:l168/views/pages/user/login_page.dart';
 import 'package:l168/views/widgets/day_widget.dart';
+import 'package:l168/views/widgets/empty_widget.dart';
 import 'package:l168/views/widgets/home_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
@@ -164,23 +165,28 @@ class _HomePageState extends State<HomePage>
             onRefresh: _refresh,
             child: Consumer<HomeNotifier>(
               builder: (BuildContext context, HomeNotifier value, Widget? child) =>
-                  MasonryGridView.count(scrollDirection: Axis.vertical,
-                    controller: _scrollLoadMore,
-                    itemCount: value.items.length,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 10,
-                      horizontal: 5,
-                    ),
-                    // the number of columns
-                    crossAxisCount: 3,
-                    // vertical gap between two items
-                    mainAxisSpacing: 4,
-                    // horizontal gap between two items
-                    crossAxisSpacing: 4,
-                    itemBuilder: (context, index) {
-                      // display each item with a card
-                      return HomeWidget(model: value.items[index]);
-                    },
+                  Stack(
+                    children: [
+                      Visibility(visible: value.items.isEmpty, child: EmptyWidget()),
+                      MasonryGridView.count(scrollDirection: Axis.vertical,
+                        controller: _scrollLoadMore,
+                        itemCount: value.items.length,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                          horizontal: 5,
+                        ),
+                        // the number of columns
+                        crossAxisCount: 3,
+                        // vertical gap between two items
+                        mainAxisSpacing: 4,
+                        // horizontal gap between two items
+                        crossAxisSpacing: 4,
+                        itemBuilder: (context, index) {
+                          // display each item with a card
+                          return HomeWidget(model: value.items[index]);
+                        },
+                      ),
+                    ],
                   )
               ,
 

@@ -9,6 +9,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../widgets/date_chooser_widget.dart';
 import '../widgets/day_widget.dart';
+import '../widgets/empty_widget.dart';
 
 class ReportPage extends StatefulWidget {
   const ReportPage({super.key});
@@ -103,14 +104,19 @@ class _ReportPageState extends State<ReportPage> with AutomaticKeepAliveClientMi
           ),
         ),
         Expanded(
-          child: ListView.builder(
-            scrollDirection: Axis.vertical,
-            itemCount: model?.agencies.length??0,
-            shrinkWrap: true,
-            itemBuilder: (context, index) {
-              final obj = model?.agencies[index];
-              return ReportAgencyWidget(model: obj);
-            },
+          child: Stack(
+            children: [
+              Visibility(visible: model?.agencies.isEmpty == true, child: EmptyWidget()),
+              ListView.builder(
+                scrollDirection: Axis.vertical,
+                itemCount: model?.agencies.length??0,
+                shrinkWrap: true,
+                itemBuilder: (context, index) {
+                  final obj = model?.agencies[index];
+                  return ReportAgencyWidget(model: obj);
+                },
+              ),
+            ],
           )
         ),
       ],

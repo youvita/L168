@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:l168/views/pages/agency/add_agency_page.dart';
 import 'package:l168/views/widgets/buttons/close_button_widget.dart';
+import 'package:l168/views/widgets/empty_widget.dart';
 
 import '../../../data/di/app_module.dart';
 import '../../../data/model/agency_model.dart';
@@ -62,70 +63,75 @@ class _ContactListScreenState extends State<ContactListScreen> {
               ),
             ),
             Expanded(
-              child: ListView.separated(
-                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                itemCount: agencyItems.length,
-                separatorBuilder: (context, index) =>
-                    Divider(height: 1, color: Colors.grey[200], indent: 72),
-                itemBuilder: (context, index) {
-                  final agency = agencyItems[index];
-                  return Container(
-                    color: Colors.white,
-                    child: ListTile(
-                      onTap: () => _showAddContactDialog(agency, index),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 0,
-                      ),
-                      leading: CircleAvatar(
-                        radius: 24,
-                        backgroundColor: Colors.blue[600],
-                        child: Icon(
-                          Icons.person,
-                          color: Colors.white,
-                          size: 28,
-                        ),
-                      ),
-                      title: Text(
-                        agency.name,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      subtitle: Padding(
-                        padding: EdgeInsets.only(top: 4),
-                        child: Text(
-                          agency.phone,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey[600],
-                            letterSpacing: 0.5,
+              child: Stack(
+                children: [
+                  Visibility(visible: agencyItems.isEmpty, child: EmptyWidget()),
+                  ListView.separated(
+                    padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                    itemCount: agencyItems.length,
+                    separatorBuilder: (context, index) =>
+                        Divider(height: 1, color: Colors.grey[200], indent: 72),
+                    itemBuilder: (context, index) {
+                      final agency = agencyItems[index];
+                      return Container(
+                        color: Colors.white,
+                        child: ListTile(
+                          onTap: () => _showAddContactDialog(agency, index),
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 0,
+                          ),
+                          leading: CircleAvatar(
+                            radius: 24,
+                            backgroundColor: Colors.blue[600],
+                            child: Icon(
+                              Icons.person,
+                              color: Colors.white,
+                              size: 28,
+                            ),
+                          ),
+                          title: Text(
+                            agency.name,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          subtitle: Padding(
+                            padding: EdgeInsets.only(top: 4),
+                            child: Text(
+                              agency.phone,
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey[600],
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                          trailing: Transform.scale(
+                            scale: 0.9,
+                            child: Switch(
+                              value: agency.status == 1,
+                              onChanged: (bool value) {
+                                _changeAgencyStatus(agency.uid!);
+                                setState(() {
+                                  agency.status = value ? 1 : 0;
+                                });
+                              },
+                              activeColor: Colors.white,
+                              activeTrackColor: Colors.blue[400],
+                              inactiveThumbColor: Colors.white,
+                              inactiveTrackColor: Colors.pink[300],
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                            ),
                           ),
                         ),
-                      ),
-                      trailing: Transform.scale(
-                        scale: 0.9,
-                        child: Switch(
-                          value: agency.status == 1,
-                          onChanged: (bool value) {
-                            _changeAgencyStatus(agency.uid!);
-                            setState(() {
-                              agency.status = value ? 1 : 0;
-                            });
-                          },
-                          activeColor: Colors.white,
-                          activeTrackColor: Colors.blue[400],
-                          inactiveThumbColor: Colors.white,
-                          inactiveTrackColor: Colors.pink[300],
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                        ),
-                      ),
-                    ),
-                  );
-                },
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
           ],
