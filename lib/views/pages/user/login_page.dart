@@ -161,7 +161,7 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(left: 3, right: 3, bottom: 20),
+                    padding: const EdgeInsets.only(left: 3, right: 3, bottom: 5),
                     child: StaggeredGrid.count(
                       axisDirection: AxisDirection.down,
                       crossAxisCount: 3,

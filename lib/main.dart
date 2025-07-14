@@ -7,6 +7,7 @@ import 'package:l168/views/widget_tree.dart';
 import 'package:provider/provider.dart';
 
 import 'data/di/app_module.dart';
+import 'data/interceptor/token_interceptor.dart';
 
 void main() {
   initLocator();
@@ -52,8 +53,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      navigatorKey: navigatorKey,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
       ),
       initialRoute: initialRoute,
       routes: {

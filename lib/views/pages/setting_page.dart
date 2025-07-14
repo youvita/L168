@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:l168/views/pages/agency/agency_page.dart';
+import 'package:l168/views/pages/bluetooth_device_list_page.dart';
 import 'package:l168/views/pages/lottery/lottery_channel_page.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../widgets/lottery_widget.dart';
-import 'bluetooth_page.dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});
@@ -77,7 +77,8 @@ class _SettingPageState extends State<SettingPage>
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => BluetoothPage()),
+                    MaterialPageRoute(builder: (context) => BluetoothDeviceListPage()),
+                    //MaterialPageRoute(builder: (context) => BluetoothPage()),
                   );
                 },
                 child: Card(

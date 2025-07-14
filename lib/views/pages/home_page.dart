@@ -18,7 +18,6 @@ import '../widgets/date_chooser_widget.dart';
 import 'package:intl/intl.dart';
 
 class HomePage extends StatefulWidget {
-
   const HomePage({super.key});
 
   @override
@@ -49,16 +48,18 @@ class _HomePageState extends State<HomePage>
       getAgencies();
       storage.getProfile().then((o) {
         if (o != null) {
-          AgencyModel model = AgencyModel(o.uid,  o.name, o.phone, '', o.status, '');
+          AgencyModel model = AgencyModel(
+            o.uid,
+            o.name,
+            o.phone,
+            '',
+            o.status,
+            '',
+          );
           final item = PopupMenuItem(
             value: model,
             child: Center(
-              child: Text(
-                model.name,
-                style: TextStyle(
-                  color: Colors.black87,
-                ),
-              ),
+              child: Text(model.name, style: TextStyle(color: Colors.black87)),
             ),
           );
           setState(() {
@@ -67,7 +68,7 @@ class _HomePageState extends State<HomePage>
           });
           getPlaylist(today);
         }
-      },);
+      });
     });
     super.initState();
   }
@@ -105,6 +106,27 @@ class _HomePageState extends State<HomePage>
                 child: DateChooserWidget(pageNotifier: homePageNotifier),
               ),
             ),
+            /*Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: DropdownButton(
+                iconSize: 0,
+                value: selectedAgency,
+                items: agencyItems
+                    .map(
+                      (e) => DropdownMenuItem<AgencyModel>(
+                        value: e.value,
+                        child: Text('${e.value?.name}'),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  setState(() {
+                    selectedAgency = value;
+                  });
+                  _reload();
+                },
+              ),
+            ),*/
             Padding(
               padding: const EdgeInsets.all(10.0),
               child: GestureDetector(
@@ -164,32 +186,35 @@ class _HomePageState extends State<HomePage>
           child: RefreshIndicator(
             onRefresh: _refresh,
             child: Consumer<HomeNotifier>(
-              builder: (BuildContext context, HomeNotifier value, Widget? child) =>
-                  Stack(
-                    children: [
-                      Visibility(visible: value.items.isEmpty, child: EmptyWidget()),
-                      MasonryGridView.count(scrollDirection: Axis.vertical,
-                        controller: _scrollLoadMore,
-                        itemCount: value.items.length,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 10,
-                          horizontal: 5,
-                        ),
-                        // the number of columns
-                        crossAxisCount: 3,
-                        // vertical gap between two items
-                        mainAxisSpacing: 4,
-                        // horizontal gap between two items
-                        crossAxisSpacing: 4,
-                        itemBuilder: (context, index) {
-                          // display each item with a card
-                          return HomeWidget(model: value.items[index]);
-                        },
+              builder:
+                  (BuildContext context, HomeNotifier value, Widget? child) =>
+                      Stack(
+                        children: [
+                          Visibility(
+                            visible: value.items.isEmpty,
+                            child: EmptyWidget(),
+                          ),
+                          MasonryGridView.count(
+                            scrollDirection: Axis.vertical,
+                            controller: _scrollLoadMore,
+                            itemCount: value.items.length,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 10,
+                              horizontal: 5,
+                            ),
+                            // the number of columns
+                            crossAxisCount: 3,
+                            // vertical gap between two items
+                            mainAxisSpacing: 4,
+                            // horizontal gap between two items
+                            crossAxisSpacing: 4,
+                            itemBuilder: (context, index) {
+                              // display each item with a card
+                              return HomeWidget(model: value.items[index]);
+                            },
+                          ),
+                        ],
                       ),
-                    ],
-                  )
-              ,
-
             ),
           ),
         ),
@@ -209,16 +234,11 @@ class _HomePageState extends State<HomePage>
 
   void getAgencies() {
     restClient.getAgencies().then((value) {
-      for(AgencyModel o in value.data??[]) {
+      for (AgencyModel o in value.data ?? []) {
         final item = PopupMenuItem(
           value: o,
           child: Center(
-            child: Text(
-              o.name,
-              style: TextStyle(
-                color: Colors.black87,
-              ),
-            ),
+            child: Text(o.name, style: TextStyle(color: Colors.black87)),
           ),
         );
         agencyItems.add(item);
@@ -226,7 +246,7 @@ class _HomePageState extends State<HomePage>
       setState(() {
         agencyItems;
       });
-    },);
+    });
   }
 
   void _reload() {
@@ -244,24 +264,27 @@ class _HomePageState extends State<HomePage>
   }
 
   void _getPlaylist(String date) {
-    restClient.getPlaylist(_currentPage, 20, date, selectedAgency?.uid).then((value) {
-      isLastPage = (value.data?.length??0) < 20;
-      Provider.of<HomeNotifier>(context, listen: false).adds(value.data??[]);
-    },);
+    restClient.getPlaylist(_currentPage, 20, date, selectedAgency?.uid).then((
+      value,
+    ) {
+      isLastPage = (value.data?.length ?? 0) < 20;
+      Provider.of<HomeNotifier>(context, listen: false).adds(value.data ?? []);
+    });
   }
 
   void _loadMore() {
-    if (!isLastPage && _scrollLoadMore.position.pixels == _scrollLoadMore.position.maxScrollExtent) {
+    if (!isLastPage &&
+        _scrollLoadMore.position.pixels ==
+            _scrollLoadMore.position.maxScrollExtent) {
       _currentPage++;
       getPlaylist(selectedDate);
     }
   }
 
-
   List<PlayTypeItem> preparePlaylistNum(List<PlayModel> list) {
     List<PlayTypeItem> groupList = [];
     final linkedHashMap = <String, List<PlayModel>>{};
-    for(PlayModel o in list) {
+    for (PlayModel o in list) {
       final cnm = o.cnm;
       if (!linkedHashMap.containsKey(cnm)) {
         linkedHashMap[cnm!] = [];
@@ -315,12 +338,14 @@ class _HomePageState extends State<HomePage>
               onPressed: () {
                 storage.clearData();
                 //Navigator.of(context).pop();
-                Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginPage()), (route) => false);
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => LoginPage()),
+                  (route) => false,
+                );
                 //_handleLogout(context);
               },
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.red,
-              ),
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
               child: Text('ចាកចេញ'),
             ),
           ],
@@ -328,5 +353,4 @@ class _HomePageState extends State<HomePage>
       },
     );
   }
-
 }

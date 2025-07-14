@@ -31,14 +31,35 @@ class TokenInterceptor extends Interceptor {
           if (token == null) {
             navigateToLogin();
           } else {
-            publicRestClient.getRefreshToken(RefreshTokenReq(refreshToken: token)).then((value) async {
-              Logger.log(msg: "Refresh Token Called");
-              storage.setAccessToken(value.data!.accessToken);
-              storage.setRefreshToken(value.data!.refreshToken);
-              err.requestOptions.headers['Authorization'] = 'Bearer ${value.data!.accessToken}';
+            publicRestClient.getRefreshToken(RefreshTokenReq(refreshToken: token)).then((value) async{
+              if(value.succeed == true) {
+                Logger.log(msg: "Refresh Token Called");
+                storage.setAccessToken(value.data!.accessToken);
+                storage.setRefreshToken(value.data!.refreshToken);
+                err.requestOptions.headers['Authorization'] = 'Bearer ${value.data!.accessToken}';
 
-              final refreshResponse = await dio.fetch(err.requestOptions);
-              handler.resolve(refreshResponse);
+                final refreshResponse = await dio.fetch(err.requestOptions);
+                handler.resolve(refreshResponse);
+              } else {
+                navigateToLogin();
+              }
+            }).catchError((obj) {
+              // non-200 error goes here.
+              navigateToLogin();
+            });
+            /*publicRestClient.getRefreshToken(RefreshTokenReq(refreshToken: token)).then((value) async {
+              if(value.succeed == true) {
+                Logger.log(msg: "Refresh Token Called");
+                storage.setAccessToken(value.data!.accessToken);
+                storage.setRefreshToken(value.data!.refreshToken);
+                err.requestOptions.headers['Authorization'] = 'Bearer ${value.data!.accessToken}';
+
+                final refreshResponse = await dio.fetch(err.requestOptions);
+                handler.resolve(refreshResponse);
+              } else {
+                navigateToLogin();
+              }*/
+
               //handler.next(err);
               ///replace with your model class
               /*dynamic response = value.data;
@@ -66,7 +87,7 @@ class TokenInterceptor extends Interceptor {
                 ));
                 navigateToLogin();
               }*/
-            });
+            //});
           }
         },);
 
@@ -76,10 +97,10 @@ class TokenInterceptor extends Interceptor {
           navigateToLogin();
         }
       }
-    }
-    else {
-      // if the API status code not contains sending to API Result class
-      return handler.next(err);
+    } else {
+      // if the API status code not contains sending to API Result class'
+      navigateToLogin();
+      //return handler.next(err);
     }
   }
 
@@ -98,6 +119,7 @@ class TokenInterceptor extends Interceptor {
     // calling sign out API
     //ApiService().signOut();
     //navigate to login add any back stack if you want
+    print('Navigate to login ${navigatorKey.currentState}');
     navigatorKey.currentState?.pushNamedAndRemoveUntil(
       "/login",
           (route) => route.settings.name == "/",
