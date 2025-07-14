@@ -133,7 +133,7 @@ class _BluetoothPageState extends State<BluetoothPage> {
                                       _device = device;
                                       await BluetoothPrintPlus.connect(device);
                                     },
-                                    child: const Text("connect"),
+                                    child: Text(_device == device? "connected" : "connect"),
                                   )
                                 ],
                               ),
