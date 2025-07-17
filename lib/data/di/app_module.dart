@@ -11,7 +11,7 @@ import '../storage/app_storage_imp.dart';
 final sl = GetIt.I;
 
 final _url = "https://l168-api.onrender.com/api/mobile/";
-//final _url = "http://192.168.0.103:8081/api/mobile/";
+//final _url = "http://192.168.0.108:8081/api/mobile/";
 
 AppStorage get storage => sl.get<AppStorage>();
 RestClient get restClient => sl.get<RestClient>();

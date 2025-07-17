@@ -9,9 +9,10 @@ import 'buttons/close_button_widget.dart';
 
 class ResultNormalInputWidget extends StatefulWidget {
 
+  final String name;
   final ResultModel model;
   final Function(ResultModel)? callback;
-  const ResultNormalInputWidget({super.key, required this.model, required this.callback});
+  const ResultNormalInputWidget({super.key, required this.name, required this.model, required this.callback});
 
   @override
   State<ResultNormalInputWidget> createState() => _ResultNormalInputWidgetState();
@@ -55,8 +56,8 @@ class _ResultNormalInputWidgetState extends State<ResultNormalInputWidget> {
                 CloseButtonWidget(),
                 Expanded(
                   child: Center(
-                    child: const Text(
-                      'VN01:10',
+                    child: Text(
+                      widget.name,
                       style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
                     ),
                   ),

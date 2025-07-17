@@ -9,10 +9,11 @@ import '../../data/di/app_module.dart';
 
 class ResultMultiInputWidget extends StatefulWidget {
 
+  final String name;
   final ResultModel model;
   final Function(ResultModel)? callback;
 
-  const ResultMultiInputWidget({super.key, required this.model, this.callback});
+  const ResultMultiInputWidget({super.key, required this.name, required this.model, this.callback});
 
   @override
   State<ResultMultiInputWidget> createState() => _ResultMultiInputWidgetState();
@@ -75,8 +76,8 @@ class _ResultMultiInputWidgetState extends State<ResultMultiInputWidget> {
                 CloseButtonWidget(),
                 Expanded(
                   child: Center(
-                    child: const Text(
-                      'VN01:10',
+                    child: Text(
+                      widget.name,
                       style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
                     ),
                   ),

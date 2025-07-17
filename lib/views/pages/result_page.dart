@@ -30,10 +30,10 @@ class _ResultPageState extends State<ResultPage>
   bool isAdmin = false;
 
   final _colorList = [
-    Color.fromARGB(231, 0, 182, 248),
-    Color.fromARGB(255, 207, 81, 3),
-    Color.fromARGB(200, 193, 47, 130),
-    Color.fromARGB(226, 7, 163, 19),
+    Color(0xFFF97316),
+    Color(0xFFEC4899),
+    Color(0xFF22C55E),
+    Color(0xFF3B82F6),
   ];
 
   @override
@@ -133,7 +133,7 @@ class _ResultPageState extends State<ResultPage>
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 5),
-                    child: getResultWidget(data.result),
+                    child: getResultWidget(data.lnm, data.result),
                   ),
                 ],
               );
@@ -144,39 +144,42 @@ class _ResultPageState extends State<ResultPage>
     );
   }
 
-  Widget getResultWidget(List<ResultModel> results) {
+  Widget getResultWidget(String lotteryName, List<ResultModel> results) {
     bool isMulti = results.any((element) => element.multi);
+    return GridView.count(
+      physics: NeverScrollableScrollPhysics(),
+      childAspectRatio: 1/0.6,
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      children:  getStaggeredGridTile(lotteryName, results, isMulti),
+    );
     return StaggeredGrid.count(
       crossAxisCount: 4,
       mainAxisSpacing: 5,
       crossAxisSpacing: 5,
-      children: getStaggeredGridTile(results, isMulti),
+      children: getStaggeredGridTile(lotteryName, results, isMulti),
     );
   }
 
   @override
   bool get wantKeepAlive => true;
 
-  List<Widget> getStaggeredGridTile(List<ResultModel> results, bool isMulti) {
-    List<StaggeredGridTile> tiles = [];
+  List<Widget> getStaggeredGridTile(String lotteryName, List<ResultModel> results, bool isMulti) {
+    List<Widget> tiles = [];
     for (var obj in results) {
       tiles.add(
-        StaggeredGridTile.count(
-          crossAxisCellCount: obj.multi ? 3 : 1,
-          mainAxisCellCount: 1,
-          child: GestureDetector(
-            onTap: () {
-              if (isAdmin) {
-                obj.multi?_showMultiInput(obj):_showNormalInput(obj);
-              }
-            },
-            child: ResultNormalWidget(
-              name: obj.cnm,
-              digit2: obj.digit2,
-              digit3: obj.digit3,
-              color: _colorList[obj.cid % 4],
-              isMulti: obj.multi,
-            ),
+        GestureDetector(
+          onTap: () {
+            if (isAdmin) {
+              obj.multi?_showMultiInput(lotteryName, obj):_showNormalInput(lotteryName, obj);
+            }
+          },
+          child: ResultNormalWidget(
+            name: obj.cnm,
+            digit2: obj.digit2,
+            digit3: obj.digit3,
+            color: _colorList[obj.cid - 1 % 4],
+            isMulti: obj.multi,
           ),
         ),
       );
@@ -202,7 +205,7 @@ class _ResultPageState extends State<ResultPage>
     });
   }
 
-  void _showNormalInput(ResultModel obj) {
+  void _showNormalInput(String lotteryName, ResultModel obj) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -211,7 +214,7 @@ class _ResultPageState extends State<ResultPage>
           children: [Container(
             color: Colors.white,
             child: Center(
-              child: ResultNormalInputWidget(model: obj, callback: (p0) {
+              child: ResultNormalInputWidget(name: lotteryName, model: obj, callback: (p0) {
                 obj = p0;
                 setState(() {
                   results;
@@ -224,7 +227,7 @@ class _ResultPageState extends State<ResultPage>
     );
   }
 
-  void _showMultiInput(ResultModel obj) {
+  void _showMultiInput(String lotteryName, ResultModel obj) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -233,7 +236,7 @@ class _ResultPageState extends State<ResultPage>
           children: [Container(
             color: Colors.white,
             child: Center(
-              child: ResultMultiInputWidget(model: obj, callback: (p0) {
+              child: ResultMultiInputWidget(name: lotteryName, model: obj, callback: (p0) {
                 obj = p0;
                 setState(() {
                   results;
