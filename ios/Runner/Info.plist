@@ -46,7 +46,7 @@
 		<key>UIStatusBarHidden</key>
 		<true/>
 		<key>UIViewControllerBasedStatusBarAppearance</key>
-		<false/>
+		<true/>
 
         <key>NSBluetoothPeripheralUsageDescription</key>
         <string>This app uses Bluetooth to communicate with peripherals.</string>
