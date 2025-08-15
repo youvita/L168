@@ -64,12 +64,13 @@ class _LoginPageState extends State<LoginPage> {
                 children: [
                   Column(
                     children: [
-                      Padding(
+                      /*Padding(
                         padding: const EdgeInsets.only(top: 30),
                         child: const Image(image: AssetImage('assets/icon/splash.png'), width: 90, height: 90,),
-                      ),
+                      ),*/
+                      SizedBox(height: 50,),
                       const Text('ចូលក្នុងប្រព័ន្ធ', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w600)),
-                      SizedBox(height: 20,),
+                      SizedBox(height: 10,),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         mainAxisSize: MainAxisSize.max,
@@ -112,7 +113,7 @@ class _LoginPageState extends State<LoginPage> {
                           )
                         ],
                       ),
-                      SizedBox(height: 10,),
+                      SizedBox(height: 5,),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         mainAxisSize: MainAxisSize.max,
@@ -161,12 +162,12 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(left: 3, right: 3, bottom: 5),
+                    padding: const EdgeInsets.only(left: 5, right: 5, bottom: 5),
                     child: StaggeredGrid.count(
                       axisDirection: AxisDirection.down,
                       crossAxisCount: 3,
-                      mainAxisSpacing: 2,
-                      crossAxisSpacing: 2,
+                      mainAxisSpacing: 3,
+                      crossAxisSpacing: 3,
                       children: [
                         StaggeredGridTile.count(
                           crossAxisCellCount: 1,
