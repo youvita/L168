@@ -95,7 +95,10 @@ class _PlayPageState extends State<PlayPage> {
   void _getChannels(int lid) {
     restClient.getChannelByLotteryId(lid).then((res) {
       channelsInfo.putIfAbsent(lid, () => res.data);
-      refreshMultiply(channelsInfo[lid]!);
+
+      if (selectedLottery != null) {
+        refreshMultiply(channelsInfo[selectedLottery!.lid]!);
+      }
     });
   }
 
@@ -171,6 +174,7 @@ class _PlayPageState extends State<PlayPage> {
       elevation: 8.0,
     ).then((value) {
       final lottery = lotteries.firstWhere((element) => element.lid == value);
+      refreshMultiply(channelsInfo[lottery.lid]!);
       if (value != null && _checkLotteryTime(lottery)) {
         setState(() {
           selectedLottery = lottery;
