@@ -9,7 +9,7 @@ class AgencyModel {
   String phone;
   String? password;
   int status;
-  String addr;
+  String? addr;
 
   AgencyModel(this.uid, this.name, this.phone, this.password, this.status, this.addr);
 

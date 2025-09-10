@@ -12,7 +12,7 @@ AgencyModel _$AgencyModelFromJson(Map<String, dynamic> json) => AgencyModel(
   json['phone'] as String,
   json['password'] as String?,
   (json['status'] as num).toInt(),
-  json['addr'] as String,
+  json['addr'] as String?,
 );
 
 Map<String, dynamic> _$AgencyModelToJson(AgencyModel instance) =>
