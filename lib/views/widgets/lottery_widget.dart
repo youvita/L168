@@ -104,7 +104,12 @@ class _LotteryWidgetState extends State<LotteryWidget> {
                         flex: 2,
                         child: GestureDetector(
                           onTap: () {
-                            _showInputName(o);
+                            storage.getProfile().then((obj) {
+                              if(obj?.role == 2) {
+                                _showInputName(o);
+                              }
+                            },);
+
                           },
                           child: Center(
                             child: Text(o.lnm, style: _textStyle()),
@@ -115,7 +120,13 @@ class _LotteryWidgetState extends State<LotteryWidget> {
                         fit: FlexFit.tight,
                         flex: 2,
                         child: GestureDetector(
-                          onTap: () => _showTimePicker(o),
+                          onTap: () {
+                            storage.getProfile().then((obj) {
+                              if(obj?.role == 2) {
+                                _showTimePicker(o);
+                              }
+                            },);
+                          },
                           child: Center(
                             child: Text(
                               _timeStart(o),
